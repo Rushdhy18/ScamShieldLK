@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Globe2, Menu, ShieldCheck, X } from "lucide-react";
+import { Globe2, LogIn, LogOut, Menu, ShieldCheck, UserRound, X } from "lucide-react";
 import { languages } from "../../locales/index.js";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 export default function Header({ language, onLanguage, copy }) {
   const [open, setOpen] = useState(false);
+  const auth = useAuth();
 
   return (
     <header className="site-header">
@@ -29,6 +31,8 @@ export default function Header({ language, onLanguage, copy }) {
               <option key={code} value={code} lang={code}>{option}</option>)}
           </select>
         </label>
+        {auth.user ? <div className="user-menu"><span><UserRound size={16} />{auth.user.name}</span><button className="icon-button" onClick={auth.logout} aria-label={copy.auth.logout}><LogOut size={17} /></button></div>
+          : <a className="icon-button login-link" href="#login"><LogIn size={17} />{copy.auth.signIn}</a>}
       </div>
     </header>
   );

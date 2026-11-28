@@ -37,6 +37,10 @@ flowchart LR
 5. The risk aggregator checks each cited item, merges supported indicators and computes the heuristic score. Deterministic warnings keep their severity. The backend generates the scan ID, timestamp, summary and safe recommendations, then validates the response. A model failure or an empty set of supported suggestions produces an HTTP 200 rules-only report. An honest unknown assessment has a null score. Failure of the required local checks returns HTTP 503.
 6. React displays localized interface text, risk labels, warnings, advice and assessment limits. The browser stores only a validated language code. Report content keeps the language returned by Express when the interface language changes. Machine identifiers remain stable across languages.
 
+Screenshot requests use a separate bounded JSON parser. Express decodes one inline image, verifies its size and PNG/JPEG/WebP signature, and passes it to Gemini without writing a file. Privacy-minimized extracted text is checked by the existing message rules, and the existing risk aggregator accepts only supported findings. There is no local OCR fallback.
+
+Optional authentication uses asynchronous scrypt password hashes, random salts, constant-time comparison, cryptographically random expiring session identifiers and HttpOnly SameSite cookies. The bounded user and session stores are process memory only; guest scanning does not depend on them. Recovery plans are generated entirely in the browser from localized deterministic guidance and request no sensitive input.
+
 ## Translation
 
 The client has matching English, Sinhala and Tamil dictionaries in `client/src/locales/`. Express uses `server/src/locales/reports.js` to translate deterministic warning codes, advice, summaries and disclaimers after scoring. Gemini receives the selected output language and can analyze input written in another language. The public report uses the backend catalog for safety wording. Translation does not change finding codes or risk scores. The rule engine has limited detection coverage for Sinhala and Tamil text.
@@ -49,5 +53,7 @@ The client has matching English, Sinhala and Tamil dictionaries in `client/src/l
 - Inspect URL syntax and patterns locally. Never visit, fetch, resolve or automatically open a submitted URL.
 - Express caps analysis JSON bodies at 64 KiB and returns generic public errors. A shared quota limits both analysis routes to 30 requests per peer address per minute by default. The provider deadline defaults to 12 seconds with a maximum of 60 seconds. The scan client allows 68 seconds, including time to return a fallback. Health checks use five seconds. Changing the scan mode, content or language cancels the browser request and prevents stale results from rendering.
 - Present heuristic assessments without promising safety. Clearly label results produced with limited rule based fallback.
+- Screenshot uploads require explicit consent, stay in memory, are signature-checked, use stricter rate and concurrency limits, and are never exposed through static hosting.
+- Authentication state-changing routes reject cross-site requests, authentication attempts are rate-limited, and public user responses omit hashes and tokens.
 
 See [API contract](API_CONTRACT.md) and [engine contracts](ENGINE_CONTRACTS.md).

@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { handleApiError, notFound } from "./middleware/api-error.js";
 import { createAnalysisRouter } from "./routes/analysis.routes.js";
+import { createAuthRouter } from "./routes/auth.routes.js";
 
 const DEFAULT_ANALYSIS_LIMIT = 30;
 export const defaultClientDist = fileURLToPath(new URL("../../client/dist", import.meta.url));
@@ -11,6 +12,8 @@ export const defaultClientDist = fileURLToPath(new URL("../../client/dist", impo
 export function createApp({
   analysisLimit = Number(process.env.ANALYSIS_RATE_LIMIT),
   analyze,
+  screenshotAnalyze,
+  authService,
   serveClient = process.env.NODE_ENV === "production",
   clientDist = defaultClientDist,
 } = {}) {
@@ -21,7 +24,8 @@ export function createApp({
   }
   const app = express();
   app.use(helmet());
-  app.use("/api/analyze", createAnalysisRouter(limit, analyze));
+  app.use("/api/auth", createAuthRouter(authService));
+  app.use("/api/analyze", createAnalysisRouter(limit, analyze, screenshotAnalyze));
   app.use(express.json({ limit: "16kb" }));
 
   app.get("/api/health", (_req, res) => {

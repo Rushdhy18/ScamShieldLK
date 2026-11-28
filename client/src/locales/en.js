@@ -4,7 +4,7 @@ export const languages = {
   ta: { name: "Tamil", option: "தமிழ்" },
 };
 
-export const scanLabels = { message: "Message", url: "URL" };
+export const scanLabels = { message: "Message", url: "URL", screenshot: "Screenshot" };
 export const riskLabels = {
   low: "Low observed risk", caution: "Caution", elevated: "Elevated risk",
   high: "High risk", unknown: "Unable to determine",
@@ -19,7 +19,7 @@ export const severityLabels = { low: "Low", medium: "Medium", high: "High" };
 export const sourceLabels = { rules: "Rules", ai: "AI", both: "Rules and AI" };
 
 export const ui = {
-  navigation: { home: "Home", scanner: "Scanner", "safety-tips": "Safety Tips" },
+  navigation: { home: "Home", scanner: "Scanner", recovery: "Recovery Assistant", "safety-tips": "Safety Tips" },
   scanner: {
     message: { label: "Message to check", placeholder: "Paste a suspicious text, email or online offer here…" },
     url: { label: "URL to check", placeholder: "https://example.org/notice" },
@@ -55,6 +55,36 @@ export const copy = {
     analyze: "Analyze", retry: "Try again", clear: "Clear", analyzing: "Analyzing", unavailable: "Analysis unavailable",
     privacy: "Protect your privacy.", privacyBody: "Remove passwords, OTPs and bank details before scanning. When AI analysis is enabled, relevant parts of your submission may be sent to Google Gemini after automated redaction.",
     requested: "Requested language", readyStatus: "Risk assessment ready.", count: (used, max) => used + " / " + max },
+  screenshot: {
+    drop: "Drop a screenshot here", formats: "PNG, JPEG or WebP · maximum 3 MB", browse: "Browse files",
+    replace: "Replace image", remove: "Remove image", previewAlt: "Selected screenshot preview",
+    unsupported: "Choose a PNG, JPEG or WebP screenshot.", tooLarge: "The screenshot must be 3 MB or smaller.",
+    readError: "The screenshot could not be read.", privacyTitle: "Screenshot privacy.",
+    privacy: "The image will be transmitted to Google Gemini. Crop or redact passwords, OTPs, account numbers, personal conversations and other sensitive details first; redaction is not automatic or guaranteed.",
+    confirm: "I have reviewed the screenshot and consent to sending it to Gemini for analysis.",
+    analyze: "Analyze screenshot", analyzing: "Analyzing screenshot", unavailable: "Screenshot AI is unavailable. Paste the visible text into Message mode instead.",
+  },
+  recovery: {
+    heading: "Already interacted with a scam?", intro: "Tell us what happened and receive an immediate safety action plan.",
+    generate: "Generate safety plan", reset: "Reset", plan: "Your recovery checklist",
+    noSecrets: "Do not enter passwords, OTPs, account numbers or transaction details here.",
+    priority: { urgent: "Urgent", important: "Important" },
+    situations: { message: "I received a suspicious message.", link: "I clicked a suspicious link.", password: "I shared my password.", banking: "I shared my OTP or banking information.", money: "I transferred money.", application: "I installed a suspicious application." },
+    actions: {
+      message: ["Avoid responding.", "Verify the sender independently.", "Report and block the suspicious account where appropriate."],
+      link: ["Close the suspicious page.", "Avoid entering further information.", "Review any downloads or permissions granted."],
+      password: ["Change the affected password through the official website or app using a trusted device.", "Change any reused passwords.", "Enable multifactor authentication.", "Review active account sessions."],
+      banking: ["Contact the bank or financial institution immediately using verified official contact details.", "Request appropriate account protection.", "Monitor recent transactions."],
+      money: ["Contact the financial institution immediately about the suspicious transaction.", "Preserve receipts, messages and relevant evidence.", "Report the incident through verified official channels."],
+      application: ["Stop using the suspicious application.", "If compromise is suspected, disconnect the affected device from networks.", "Seek trusted technical assistance.", "Use a separate trusted device to secure important accounts."],
+    },
+  },
+  auth: {
+    welcome: "Welcome back", loginIntro: "Sign in to your temporary ScamShield LK demo account.", registerHeading: "Create your account", registerIntro: "Guest scanning remains available without an account.",
+    name: "Full name", email: "Email address", password: "Password", confirm: "Confirm password", show: "Show password", hide: "Hide password",
+    signIn: "Sign in", create: "Create account", guest: "Continue as guest", logout: "Log out", noAccount: "New to ScamShield LK?", hasAccount: "Already have an account?",
+    requirements: "Use at least 10 characters with a letter and a number.", mismatch: "The passwords do not match.", invalid: "Invalid email or password.", registerError: "The account could not be created. The email may already be registered.",
+  },
   validation: { emptyMessage: "Enter a message to continue.", emptyUrl: "Enter a web address to continue.",
     tooLong: "Shorten the input to fit the character limit.", invalidUrl: "Enter a complete HTTP or HTTPS address without login details.",
     tooLarge: "This submission exceeds the request size limit. Shorten it and try again." },

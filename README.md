@@ -18,6 +18,8 @@ Phase 05 adds a server-side Gemini analysis service and an opt-in smoke command.
 
 Phase 09 polishes the multilingual interface and adds a single-server production build. In production, Express serves the compiled React application and the existing `/api` routes from one origin while retaining Helmet, request validation, rate limiting and rules-only fallback.
 
+The final hackathon build adds three guest-safe capabilities: Gemini screenshot analysis for explicitly approved PNG, JPEG and WebP uploads, temporary in-memory account registration and sessions, and a deterministic Scam Recovery Assistant. Existing message and URL scanning remains available without signing in.
+
 - [System architecture](docs/ARCHITECTURE.md)
 - [Public API contract](docs/API_CONTRACT.md)
 - [Internal engine contracts](docs/ENGINE_CONTRACTS.md)
@@ -25,6 +27,10 @@ Phase 09 polishes the multilingual interface and adds a single-server production
 ## Try a scan
 
 Select a language and submit the fictional message `Send your OTP.` in Message mode. With Gemini disabled, the result shows high heuristic risk (75/100), a rules warning and advice to keep the code private. In URL mode, `http://192.0.2.44/verify` shows an HTTP warning and an IP-address warning (30/100). A plain `https://example.invalid/library` can return an unknown score. The app never visits the submitted address.
+
+Screenshot mode accepts one PNG, JPEG or WebP image up to 3 MB. Crop or redact passwords, OTP values, account numbers, personal conversations and other sensitive material before selecting the confirmation box. The screenshot is held in memory and sent inline to the configured Gemini model; it is not saved by ScamShield LK. Screenshot analysis has no local OCR fallback, so it reports unavailable when Gemini cannot run and directs the user to paste visible text into Message mode.
+
+The Recovery Assistant works without Gemini or an account. Select what happened to generate a prioritized checklist and mark actions complete. Never enter actual credentials or transaction details into the assistant.
 
 ## Development
 
@@ -36,6 +42,8 @@ npm run dev
 ```
 
 Open http://localhost:5173. Vite proxies relative `/api` requests to Express on port 5000. For a second local instance, set `DEV_CLIENT_PORT` and `PORT` in the shell running `npm run dev`. The browser and proxy read no Gemini credentials.
+
+Registration and login are optional. Demonstration users, password hashes and sessions exist only in bounded process memory and reset whenever Express restarts. This temporary authentication is suitable for the local hackathon demonstration, not a public production deployment.
 
 Local scanning works with defaults. To enable Gemini, create the ignored `server/.env` from the example, set the private key, an available model and `GEMINI_ENABLED=true`, then restart Express. To verify fallback, start the app with a process-level `GEMINI_ENABLED=false` override.
 
@@ -59,7 +67,7 @@ Open http://localhost:5000. Express serves `client/dist/`, keeps `/api` routes a
 | ANALYSIS_RATE_LIMIT | Analysis requests per peer address per minute, default 30 across both endpoints. |
 | NODE_ENV | Runtime environment, normally development locally. |
 | GEMINI_API_KEY | Server credential for opt-in Gemini requests. |
-| GEMINI_MODEL | Gemini model identifier. The environment example selects Gemini 4 Hydrogen. |
+| GEMINI_MODEL | Gemini model identifier. Screenshot analysis requires a model available to the key that supports inline image input and structured output. |
 | GEMINI_ENABLED | Set to `true` to allow Gemini requests. Defaults to disabled. |
 | GEMINI_TIMEOUT_MS | Gemini request deadline, default 12000 ms. |
 
@@ -88,6 +96,8 @@ Unknown API routes return HTTP 404 with `{"success":false,"error":{"code":"NOT_F
 
 The JavaScript workspaces use React, Vite, Tailwind CSS and Lucide React for the client. The server uses Node.js, Express, dotenv, Helmet, Zod and Express Rate Limit. Concurrently runs local development. The Gemini service uses the Google Gen AI SDK.
 
+Gemini is used for optional contextual message/URL analysis and multimodal screenshot reading. Deterministic JavaScript rules perform scoring and recovery-plan generation. External implementation references include Google's official image-understanding and structured-output documentation; no image upload, authentication or database dependency was added.
+
 | Role | Responsibility |
 | --- | --- |
 | Member 01 | Frontend and team coordination |
@@ -103,4 +113,8 @@ The core interface and deterministic safety reports support English, Sinhala and
 
 Gemini receives the selected output language independently of the input text. Its output is validated, and local safety wording is used for accepted findings. Static translations require no provider request. The rules and evidence checks have limited Sinhala and Tamil detection coverage. Native-language review of translated wording and live Gemini verification remain pending. Both engines can miss scams or flag legitimate content. The score has no calibrated probability interpretation.
 
+Authentication limitations: accounts are not durable, there is no password reset or email verification, and sessions are valid only in the current server process. Review proxy-aware HTTPS cookie configuration and replace the in-memory stores with an appropriate persistent identity system before public deployment.
+
 Phase 09 verification on 28 November 2026 passed 241 automated tests and a Vite production build. The resulting application was started without Vite and verified through one Express origin: entry page, favicon, browser fallback, health API, message scanner, URL scanner, JSON API 404s, missing assets, environment-file probes and security headers all behaved as intended. Edge checks covered 375, 768, 1024 and 1440 pixel widths in English, Sinhala and Tamil without horizontal overflow. Live Google verification is pending because valid Gemini credentials were not configured in the verification environment. The application has not been publicly deployed; deployment belongs to a later phase.
+
+Final hackathon verification on 28 November 2026 passed 250 automated tests across 13 files and rebuilt the Vite client successfully. A disabled-Gemini production run verified guest message and URL scans, account registration/session/logout, honest screenshot-unavailable fallback, CSP and the single-server entry page. Headless Edge verified the three languages at 375, 768 and 1440 pixels, the authentication forms and a generated recovery checklist. Live multimodal Gemini verification remains pending.

@@ -18,6 +18,7 @@ const en = {
       ". The heuristic risk level is " + level + ". Verify the request independently.",
     disclaimer: "The score is a heuristic risk indicator. It cannot establish safety, measure the probability of fraud or confirm fraud.",
     url: " Only the address was analysed. The website was never visited or verified.",
+    screenshot: " The screenshot was read by AI. Visible senders, organisations and websites were not independently verified.",
   },
 };
 
@@ -58,6 +59,7 @@ const si = {
       " මට්ටමේය. ඉල්ලීම ස්වාධීනව තහවුරු කරන්න.",
     disclaimer: "මෙම අගය සරල අවදානම් දර්ශකයකි. එයින් ආරක්ෂාව තහවුරු කිරීමට හෝ වංචාවක් නිශ්චිතව හඳුනා ගැනීමට නොහැක.",
     url: " වෙබ් ලිපිනය පමණක් පරීක්ෂා කළෙමු. අඩවිය විවෘත හෝ තහවුරු කළේ නැත.",
+    screenshot: " තිර රුව AI මගින් කියවන ලදී. එහි පෙනෙන යවන්නන්, ආයතන හෝ වෙබ් අඩවි ස්වාධීනව තහවුරු කර නැත.",
   },
 };
 
@@ -98,6 +100,7 @@ const ta = {
       ". கோரிக்கையைத் தனியாகச் சரிபார்க்கவும்.",
     disclaimer: "இந்த மதிப்பெண் ஓர் எளிய ஆபத்துக் குறியீடு. இது பாதுகாப்பையோ மோசடியையோ உறுதிப்படுத்தாது.",
     url: " இணைய முகவரி மட்டுமே ஆய்வு செய்யப்பட்டது. இணையதளம் திறக்கப்படவோ சரிபார்க்கப்படவோ இல்லை.",
+    screenshot: " திரைப்பிடிப்பு AI மூலம் வாசிக்கப்பட்டது. அதில் தெரியும் அனுப்புநர்கள், நிறுவனங்கள் அல்லது தளங்கள் தனியாகச் சரிபார்க்கப்படவில்லை.",
   },
 };
 

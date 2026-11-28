@@ -28,6 +28,7 @@ async function request(path, { body, signal } = {}) {
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: requestSignal,
       cache: "no-store",
+      credentials: "same-origin",
     });
   } catch {
     throwIfAborted();
@@ -67,3 +68,12 @@ export function analyzeMessage(message, language, { signal } = {}) {
 export function analyzeUrl(url, language, { signal } = {}) {
   return request("/api/analyze/url", { body: { url, language }, signal });
 }
+
+export function analyzeScreenshot(image, language, { signal } = {}) {
+  return request("/api/analyze/screenshot", { body: { ...image, language }, signal });
+}
+
+export function getCurrentUser({ signal } = {}) { return request("/api/auth/me", { signal }); }
+export function registerAccount(name, email, password) { return request("/api/auth/register", { body: { name, email, password } }); }
+export function loginAccount(email, password) { return request("/api/auth/login", { body: { email, password } }); }
+export function logoutAccount() { return request("/api/auth/logout", { body: {} }); }

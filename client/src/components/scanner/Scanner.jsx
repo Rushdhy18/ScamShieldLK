@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { CircleAlert, Link2, LoaderCircle, LockKeyhole, MessageSquare, ScanLine, Shield, Trash2 } from "lucide-react";
+import { CircleAlert, ImageUp, Link2, LoaderCircle, LockKeyhole, MessageSquare, ScanLine, Shield, Trash2 } from "lucide-react";
 import { limits, validateInput } from "../../utils/analysis.js";
 import { languages } from "../../locales/index.js";
 import AnalysisResults from "../results/AnalysisResults.jsx";
+import ScreenshotScanner from "./ScreenshotScanner.jsx";
 
 const examples = {
   "Prize notice": "Example notice: You have won an unexpected prize. Reply today to claim it.",
@@ -14,8 +15,8 @@ export default function Scanner({ language, analysis, copy }) {
   const [inputs, setInputs] = useState({ message: "", url: "" });
   const [touched, setTouched] = useState(false);
   const { pending, assessment, error, reset, submit } = analysis;
-  const value = inputs[type];
-  const issue = validateInput(type, value, language, copy.validation);
+  const value = inputs[type] ?? "";
+  const issue = type === "screenshot" ? "" : validateInput(type, value, language, copy.validation);
   const showIssue = (touched || value.length > 0) && Boolean(issue);
 
   function selectType(event) {
@@ -31,6 +32,7 @@ export default function Scanner({ language, analysis, copy }) {
 
   function send(event) {
     event.preventDefault();
+    if (type === "screenshot") return;
     setTouched(true);
     if (!issue && !pending) submit(type, value.trim(), language);
   }
@@ -39,7 +41,7 @@ export default function Scanner({ language, analysis, copy }) {
     id: `scan-${type}`,
     name: type,
     maxLength: limits[type],
-    placeholder: copy.scanner[type].placeholder,
+    placeholder: copy.scanner[type]?.placeholder ?? "",
     value,
     onChange: (event) => updateValue(event.target.value),
     onBlur: () => setTouched(true),
@@ -55,14 +57,17 @@ export default function Scanner({ language, analysis, copy }) {
         <form className="panel scanner-form" noValidate onSubmit={send}>
           <fieldset className="segments">
             <legend className="sr-only">{copy.scannerText.mode}</legend>
-            {[["message", MessageSquare], ["url", Link2]].map(([mode, Icon]) => (
+            {[["message", MessageSquare], ["url", Link2], ["screenshot", ImageUp]].map(([mode, Icon]) => (
               <label className="segment" key={mode}>
                 <input type="radio" name="scan-type" value={mode} checked={type === mode} onChange={selectType} />
                 <span><Icon size={17} aria-hidden="true" />{copy.scanLabels[mode]}</span>
               </label>
             ))}
           </fieldset>
-          <div className="field-heading">
+          {type === "screenshot" ? (
+            <ScreenshotScanner pending={pending} copy={copy.screenshot} onReset={reset}
+              onAnalyze={(image) => submit("screenshot", image, language)} />
+          ) : <><div className="field-heading">
             <label htmlFor={fieldProps.id}>{copy.scanner[type].label}</label>
             <span id="scan-count">{copy.scannerText.count(value.length, limits[type])}</span>
           </div>
@@ -92,6 +97,7 @@ export default function Scanner({ language, analysis, copy }) {
             <LockKeyhole size={17} aria-hidden="true" />
             <p><strong>{copy.scannerText.privacy}</strong> {copy.scannerText.privacyBody}</p>
           </div>
+          </>}
         </form>
 
         <div className="result-pane">
@@ -105,7 +111,7 @@ export default function Scanner({ language, analysis, copy }) {
                     <p className="placeholder-title">{copy.scannerText.analyzing} {copy.scanLabels[type]}…</p></div>
                 ) : error ? (
                   <div role="alert"><CircleAlert className="placeholder-icon" size={45} aria-hidden="true" />
-                    <p className="placeholder-title">{copy.scannerText.unavailable}</p><p>{copy.errors[error] ?? copy.errors.DEFAULT}</p></div>
+                    <p className="placeholder-title">{copy.scannerText.unavailable}</p><p>{type === "screenshot" && error === "ANALYSIS_UNAVAILABLE" ? copy.screenshot.unavailable : copy.errors[error] ?? copy.errors.DEFAULT}</p></div>
                 ) : (
                   <div><ScanLine className="placeholder-icon" size={46} aria-hidden="true" />
                     <p className="placeholder-title">{copy.scanner.ready}</p><p>{copy.scanner.how}</p>

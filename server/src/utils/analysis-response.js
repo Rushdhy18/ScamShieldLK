@@ -12,7 +12,7 @@ export function buildAnalysisResponse(assessment, suggestions = []) {
   else if (!warningSigns.length) summary = copy.clear;
   else summary = copy.signs(assessment.analysisMode, warningSigns.length, riskLevel);
 
-  const urlLimitation = scanType === "url" ? copy.url : "";
+  const urlLimitation = scanType === "url" ? copy.url : scanType === "screenshot" ? (copy.screenshot ?? "") : "";
   return analysisResponseSchema.parse({
     success: true,
     data: {

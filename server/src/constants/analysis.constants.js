@@ -1,4 +1,4 @@
-export const SCAN_TYPES = Object.freeze(["message", "url"]);
+export const SCAN_TYPES = Object.freeze(["message", "url", "screenshot"]);
 export const SUPPORTED_LANGUAGES = Object.freeze(["en", "si", "ta"]);
 export const DEFAULT_LANGUAGE = "en";
 export const RISK_LEVELS = Object.freeze(["low", "caution", "elevated", "high", "unknown"]);

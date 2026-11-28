@@ -42,6 +42,13 @@ export const urlAnalysisRequestSchema = z.strictObject({
   language: language.default(DEFAULT_LANGUAGE),
 });
 
+export const screenshotAnalysisRequestSchema = z.strictObject({
+  imageData: z.string().min(4).max(4_194_304).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+  mimeType: z.enum(["image/png", "image/jpeg", "image/webp"]),
+  language: language.default(DEFAULT_LANGUAGE),
+  confirmed: z.literal(true),
+});
+
 const findingSchema = z.strictObject({
   code: z.enum(WARNING_CODES),
   title: text(120),
@@ -83,6 +90,10 @@ export const geminiResultSchema = z.strictObject({
   recommendations,
   language,
   hasSufficientEvidence: z.boolean(),
+});
+
+export const screenshotGeminiResultSchema = geminiResultSchema.extend({
+  extractedText: z.string().trim().max(5000),
 });
 
 export const apiErrorResponseSchema = z.strictObject({

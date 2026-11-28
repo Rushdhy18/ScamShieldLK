@@ -34,7 +34,7 @@ Both request bodies reject unknown fields. `language` may be omitted and default
 
 ## Analysis response
 
-Both routes use this envelope for HTTP 200. The example is illustrative.
+These routes use this envelope for HTTP 200. The example is illustrative.
 
 ```json
 {
@@ -67,7 +67,7 @@ Both routes use this envelope for HTTP 200. The example is illustrative.
 | Field | Contract |
 | --- | --- |
 | `scanId` | Backend generated, up to 128 characters |
-| `scanType` | `message` or `url` |
+| `scanType` | `message`, `url` or `screenshot` |
 | `riskScore`, `riskLevel` | Integer from 0 to 100 or `null`, paired with the level below |
 | `scamCategory` | One of the identifiers below |
 | `summary` | Up to 1000 characters |
@@ -124,4 +124,12 @@ The contract supports `en` (English), `si` (Sinhala) and `ta` (Tamil). Machine i
 
 Public messages are at most 300 characters. Use the stable code for frontend handling. Keep submissions, provider errors, stack traces and credentials out of responses. The shared browser helper preserves HTTP status and the advertised error code while using its own generic messages.
 
-Both analysis endpoints share a rate limit of 30 requests per peer address in one minute by default, configured with `ANALYSIS_RATE_LIMIT`. The quota uses process memory, and forwarded IP headers do not affect it. Clients routed through the same development proxy can share a quota. When blocked, the API returns a `Retry-After` header. Provider rate limits are handled internally through rule-based fallback. See [security and privacy architecture](ARCHITECTURE.md#security-and-privacy).
+The message and URL endpoints share a rate limit of 30 requests per peer address in one minute by default, configured with `ANALYSIS_RATE_LIMIT`. The quota uses process memory, and forwarded IP headers do not affect it. Clients routed through the same development proxy can share a quota. When blocked, the API returns a `Retry-After` header. Provider rate limits are handled internally through rule-based fallback. See [security and privacy architecture](ARCHITECTURE.md#security-and-privacy).
+
+## POST /api/analyze/screenshot
+
+Accepts a strict JSON body containing one base64 `imageData` value, its `mimeType` (`image/png`, `image/jpeg` or `image/webp`), a supported `language`, and `confirmed: true`. Decoded images are limited to 3 MB and their binary signature must match the declared type. The route has a separate approximately 4.2 MB JSON parser, a maximum of five requests per peer per minute and a two-request Gemini concurrency bound. Images remain in memory and are never served as files. When Gemini is unavailable, the route returns `ANALYSIS_UNAVAILABLE`; it never fabricates local screenshot results.
+
+## Authentication API
+
+`POST /api/auth/register` accepts `name`, normalized `email` and a 10–128 character password containing a letter and number. `POST /api/auth/login` accepts email and password. `GET /api/auth/me` returns the current public user or `null`, and `POST /api/auth/logout` invalidates the session. Successful authentication uses an expiring HttpOnly, SameSite=Lax session cookie. Accounts and sessions are bounded, in-memory demonstration data and reset when the server restarts.

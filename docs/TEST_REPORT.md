@@ -79,3 +79,9 @@ Live Gemini message, URL and non-English requests remain pending because credent
 Native Sinhala and Tamil review, screen-reader interaction, a complete keyboard-only journey, contrast measurement and increased-zoom checks remain pending. No accessibility certification is claimed. The viewport checks establish overflow behavior and do not establish native-script typography quality. Deterministic Sinhala and Tamil detection coverage remains limited despite translated reports.
 
 The local rules demonstration and mocked hybrid regression suite pass. Presentation with a live Gemini claim requires a successful real provider response contributing an accepted finding. The current evidence supports the local rules demonstration with the limitations above.
+
+## Final hackathon feature verification
+
+On 28 November 2026, `npm run test` passed 13 files and 250 tests with no failures. Added deterministic tests cover registration, duplicate rejection, login failure and success, session lookup, logout invalidation, cross-site rejection and the absence of plaintext password storage. Screenshot tests cover a mocked valid multimodal response, signature and MIME mismatch, missing and oversized input, invalid provider output, disabled Gemini and shared response-schema validation. Recovery tests cover merged selections, urgent ordering and duplicate removal.
+
+`npm run build` completed successfully with Vite 7.3.8. The final observed bundle contained 297.81 kB JavaScript (90.69 kB gzip) and 21.89 kB CSS (5.82 kB gzip). A production server on an isolated local port verified the entry page, CSP, health, rules-only message and URL scanning, registration, authenticated session lookup, logout and disabled-Gemini screenshot fallback. Headless Edge passed nine responsive/language combinations at 375, 768 and 1440 pixels and verified the login form, registration form and recovery-plan generation. No live Gemini request was made.

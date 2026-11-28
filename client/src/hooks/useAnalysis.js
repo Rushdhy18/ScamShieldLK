@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { analyzeMessage, analyzeUrl } from "../services/api.js";
+import { analyzeMessage, analyzeScreenshot, analyzeUrl } from "../services/api.js";
 import { readAssessment } from "../utils/analysis.js";
 import { analysisErrorCode } from "../utils/errors.js";
 
@@ -23,7 +23,7 @@ export function useAnalysis() {
     current.current = controller;
     setState({ ...initial, pending: true });
     try {
-      const analyze = type === "url" ? analyzeUrl : analyzeMessage;
+      const analyze = type === "url" ? analyzeUrl : type === "screenshot" ? analyzeScreenshot : analyzeMessage;
       const response = await analyze(text, language, { signal: controller.signal });
       const assessment = readAssessment(response, type);
       if (controller.signal.aborted) return;
