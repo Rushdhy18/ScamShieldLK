@@ -1,0 +1,32 @@
+const linkCodes = new Set([
+  "suspicious_link", "suspicious_domain", "misleading_subdomain", "shortened_url",
+  "ip_address_url", "encoded_url", "insecure_protocol",
+]);
+const paymentCategories = new Set(["financial_scam", "shopping_scam", "lottery_prize"]);
+
+export function generateRecommendations({ scanType, riskLevel, warningSigns, scamCategory }) {
+  const codes = new Set(warningSigns.map(({ code }) => code));
+  const advice = new Set();
+  const verify = "Verify the request through an official app, website or phone number you obtain independently.";
+
+  if (codes.has("otp_request") || codes.has("password_request")) {
+    advice.add("Keep passwords, PINs and one-time codes private.");
+    advice.add(verify);
+  }
+  if (codes.has("advance_payment") || codes.has("sensitive_information_request") || paymentCategories.has(scamCategory)) {
+    advice.add("Wait until you verify the recipient and request before sending money or personal details.");
+    advice.add("If you already sent money or shared banking details, contact your financial institution promptly through its official channels.");
+  }
+  if ((scanType === "url" && warningSigns.length) || [...codes].some((code) => linkCodes.has(code))) {
+    advice.add("Leave the submitted link unopened. Find the organisation's official website or app independently.");
+  }
+  if (codes.has("impersonation")) advice.add(verify);
+  if (codes.has("urgency") || codes.has("social_engineering")) {
+    advice.add("Pause before acting and check the request with a trusted person or organisation.");
+  }
+  if (riskLevel === "unknown") advice.add("There is too little information to assess the risk. " + verify);
+  else if (riskLevel === "low") advice.add("Few rule indicators were found. Verify unexpected requests independently.");
+  if (!advice.size) advice.add(verify);
+
+  return [...advice];
+}
