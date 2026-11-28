@@ -10,6 +10,8 @@ import { getCopy, validLanguage } from "./locales/index.js";
 import { useEffect } from "react";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
+import HowItWorks from "./components/home/HowItWorks.jsx";
 
 const ResultPreview = import.meta.env.DEV ? lazy(() => import("./dev/ResultPreview.jsx")) : null;
 
@@ -22,6 +24,7 @@ export default function App() {
   const copy = getCopy(language);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   useEffect(() => { const change = () => setPage(location.hash.slice(1)); addEventListener("hashchange", change); return () => removeEventListener("hashchange", change); }, []);
+  useEffect(() => { if (["home", "scanner", "recovery", "safety-tips", "how-it-works"].includes(page)) requestAnimationFrame(() => document.getElementById(page)?.scrollIntoView()); }, [page]);
 
   function changeLanguage(next) {
     setLanguage(next);
@@ -32,8 +35,9 @@ export default function App() {
     <>
       <a href="#scanner" className="skip-link">{copy.skip}</a>
       <Header language={language} onLanguage={changeLanguage} copy={copy} />
-      <main>{page === "login" ? <LoginPage copy={copy.auth} /> : page === "register" ? <RegisterPage copy={copy.auth} /> : <>
-        <HeroSection copy={copy} />
+      <main>{page === "login" ? <LoginPage copy={copy.auth} /> : page === "register" ? <RegisterPage copy={copy.auth} /> : page === "profile" || page === "preferences" ? <ProfilePage language={language} onLanguage={changeLanguage} /> : <>
+        <HeroSection copy={copy} language={language} />
+        <HowItWorks language={language} />
         <Scanner language={language} analysis={analysis} copy={copy} />
         <RecoveryAssistant copy={copy.recovery} />
         {ResultPreview && <Suspense fallback={null}><ResultPreview language={language} /></Suspense>}
