@@ -1,0 +1,23 @@
+{
+  "name": "@scamshield/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "dotenv": "^17.2.0",
+    "helmet": "^8.1.0",
+    "express-rate-limit": "^8.2.0",
+    "zod": "^4.1.0",
+    "@google/genai": "^1.40.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.0",
+    "supertest": "^7.2.0"
+  }
+}
