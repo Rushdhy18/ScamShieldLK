@@ -15,7 +15,8 @@ function providerSchema(schema) {
   const source = z.toJSONSchema(schema, { io: "input" });
   function clean(value) {
     const result = { type: value.type };
-    for (const field of ["enum", "required", "additionalProperties", "maxItems"]) if (Object.hasOwn(value, field)) result[field] = value[field];
+    // Keep provider constraints small; the Zod result schema enforces array limits.
+    for (const field of ["enum", "required", "additionalProperties"]) if (Object.hasOwn(value, field)) result[field] = value[field];
     if (value.properties) result.properties = Object.fromEntries(Object.entries(value.properties).map(([key, child]) => [key, clean(child)]));
     if (value.items) result.items = clean(value.items);
     return result;

@@ -21,7 +21,9 @@ const MAX_RESPONSE_LENGTH = 30_000;
 // Derive the provider schema from the contract, retaining only supported keywords.
 function providerSchema(schema) {
   const result = { type: schema.type };
-  for (const field of ["enum", "required", "additionalProperties", "maxItems"]) {
+  // Gemini rejects the nested findings schema when maxItems expands its
+  // constraint state space. Bound array sizes after generation with Zod.
+  for (const field of ["enum", "required", "additionalProperties"]) {
     if (Object.hasOwn(schema, field)) result[field] = schema[field];
   }
   if (schema.properties) {

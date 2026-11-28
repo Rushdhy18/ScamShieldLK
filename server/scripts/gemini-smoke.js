@@ -28,11 +28,11 @@ async function main() {
   const started = performance.now();
 
   try {
-    const result = await analyzeWithGemini({
+    const { result } = await analyzeWithGemini({
       scanType: example === "url" ? "url" : "message",
       content: examples[example][language] ?? examples[example].en,
       language,
-    });
+    }, { withEvidence: true });
     console.log(JSON.stringify({
       model, success: true, elapsedMs: Math.round(performance.now() - started),
       validationPassed: true, language: result.language,

@@ -151,7 +151,7 @@ describe("integrated scanner", () => {
     const { scan, create } = scanner({ settings: { GEMINI_TIMEOUT_MS: "100" },
       transport: () => new Promise(() => {}) });
     expect(await scan("message", "Send your OTP.")).toMatchObject({ analysisMode: "rule_based", riskScore: 75 });
-    expect(create.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(create.mock.calls[0][1].fetch_options.signal.aborted).toBe(true);
   });
 
   it.each([["si", "ඔබේ රහස් කේතය"], ["ta", "ரகசியக் குறியீடு"]])(

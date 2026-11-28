@@ -67,6 +67,7 @@ describe("screenshot analysis", () => {
     expect(report).toMatchObject({ scanType: "screenshot", riskScore: 75, riskLevel: "high", analysisMode: "hybrid" });
     expect(providerRequest).toHaveBeenCalledTimes(1);
     expect(providerRequest.mock.calls[0][1].input[1]).toMatchObject({ type: "image", mime_type: "image/png" });
+    expect(providerRequest.mock.calls[0][1].schema.properties.findings).not.toHaveProperty("maxItems");
   });
 
   it("rejects missing, mismatched, unsupported and oversized images before provider use", async () => {

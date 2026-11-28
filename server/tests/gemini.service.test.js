@@ -61,6 +61,17 @@ describe("Gemini service", () => {
     expect(payload).not.toContain("987654");
   });
 
+  it("keeps evidence-backed provider constraints small and validates citations locally", async () => {
+    const cited = { ...valid, findings: [{ ...valid.findings[0], evidenceIndex: 0 }] };
+    const { analyze, create } = harness({ response: completed(cited) });
+    const result = await analyze(input, { withEvidence: true });
+    const schema = create.mock.calls[0][0].response_format.schema;
+    expect(schema.properties.findings).not.toHaveProperty("maxItems");
+    expect(schema.properties.findings.items.required).toContain("evidenceIndex");
+    expect(result.result).toEqual(valid);
+    expect(result.citations.get("otp_request")).toMatchObject({ text: expect.stringContaining("OTP") });
+  });
+
   it.each([
     [{ GEMINI_ENABLED: "false" }, "disabled"],
     [{ GEMINI_ENABLED: "garbage" }, "disabled"],
@@ -158,8 +169,9 @@ describe("installed SDK without external network", () => {
     vi.stubGlobal("fetch", fetch);
     const analyze = createGeminiAnalyzer({ env });
     await expect(analyze(input)).resolves.toEqual(valid);
-    const [url, request] = fetch.mock.calls[0];
-    expect(String(url)).toBe("https://generativelanguage.googleapis.com/v1beta/interactions");
+    const [requestInput, options] = fetch.mock.calls[0];
+    const request = new Request(requestInput, options);
+    expect(request.url).toBe("https://generativelanguage.googleapis.com/v1beta/interactions");
     const headers = new Headers(request.headers);
     expect(headers.get("x-goog-api-key")).toBe(env.GEMINI_API_KEY);
     expect(headers.get("api-revision")).toBe("2026-05-20");
@@ -170,8 +182,9 @@ describe("installed SDK without external network", () => {
 
   it("aborts the underlying SDK transport when the deadline expires", async () => {
     let aborted = false;
-    const fetch = vi.fn((_url, { signal }) => new Promise((_, reject) => {
-      signal.addEventListener("abort", () => {
+    const fetch = vi.fn((input, options) => new Promise((_, reject) => {
+      const signal = options?.signal ?? (input instanceof Request ? input.signal : undefined);
+      signal?.addEventListener("abort", () => {
         aborted = true;
         reject(signal.reason);
       }, { once: true });
@@ -179,7 +192,7 @@ describe("installed SDK without external network", () => {
     vi.stubGlobal("fetch", fetch);
     const analyze = createGeminiAnalyzer({ env: { ...env, GEMINI_TIMEOUT_MS: "100" } });
     await expect(analyze(input)).rejects.toMatchObject({ reason: "timeout" });
-    expect(aborted).toBe(true);
+    await vi.waitFor(() => expect(aborted).toBe(true), { timeout: 500 });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 

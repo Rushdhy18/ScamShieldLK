@@ -27,7 +27,6 @@ export function requestGeminiAnalysis(client, { model, input, instructions, sche
     headers: { "Api-Revision": "2026-05-20" },
     maxRetries: 0,
     timeout: timeoutMs,
-    signal,
-    fetchOptions: { redirect: "error" },
+    fetch_options: { redirect: "error", signal },
   });
 }
