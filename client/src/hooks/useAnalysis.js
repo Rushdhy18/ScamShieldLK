@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { analyzeMessage, analyzeUrl } from "../services/api.js";
 import { readAssessment } from "../utils/analysis.js";
+import { analysisErrorCode } from "../utils/errors.js";
 
 const initial = { pending: false, assessment: null, error: "" };
-
-function describeError(error, messages) {
-  const byStatus = { 400: "VALIDATION_ERROR", 404: "NOT_FOUND", 413: "PAYLOAD_TOO_LARGE",
-    429: "RATE_LIMIT_EXCEEDED", 503: "ANALYSIS_UNAVAILABLE" };
-  if (Object.hasOwn(messages, error.code)) return error.code;
-  return byStatus[error.status] ?? "DEFAULT";
-}
 
 export function useAnalysis() {
   const current = useRef(null);
@@ -35,7 +29,7 @@ export function useAnalysis() {
       if (controller.signal.aborted) return;
       setState({ ...initial, assessment, error: assessment ? "" : "INVALID_RESPONSE", requestedLanguage: language });
     } catch (error) {
-      if (!controller.signal.aborted) setState({ ...initial, error: describeError(error, {}) });
+      if (!controller.signal.aborted) setState({ ...initial, error: analysisErrorCode(error) });
     } finally {
       if (current.current === controller) current.current = null;
     }

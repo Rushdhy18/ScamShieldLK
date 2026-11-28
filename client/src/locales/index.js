@@ -7,6 +7,7 @@ export { languages };
 export function validLanguage(value) { return Object.hasOwn(dictionaries, value) ? value : "en"; }
 export function getCopy(language) { return dictionaries[validLanguage(language)]; }
 export function translate(language, path) {
-  const read = (dictionary) => path.split(".").reduce((value, key) => value?.[key], dictionary);
+  const read = (dictionary) => path.split(".").reduce((value, key) =>
+    value && Object.hasOwn(value, key) ? value[key] : undefined, dictionary);
   return read(getCopy(language)) ?? read(en) ?? path;
 }
