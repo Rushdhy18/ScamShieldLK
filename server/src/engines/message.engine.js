@@ -33,6 +33,35 @@ const trustedOrganisation = /\b(?:bank|government|police|tax office|postal servi
 const claimedAuthority = /\b(?:from (?:the |your )?|this is (?:the |your )?|on behalf of (?:the |your )?|official )/;
 const secrecy = /\b(?:do not tell anyone|don't tell anyone|keep this (?:secret|between us)|bypass (?:the )?(?:security|verification)|ignore (?:the )?security warnings?)\b/;
 
+const nativeRules = [
+  {
+    script: /\p{Script=Sinhala}/u,
+    protective: /(?:නොදෙන්න|එවන්න එපා|බෙදා නොගන්න|හෙළි නොකරන්න)/u,
+    otp: /(?:otp|එක් වරක් භාවිත කරන කේතය|සත්‍යාපන කේතය).{0,45}(?:එවන්න|ලබා දෙන්න|බෙදා ගන්න|ඇතුළත් කරන්න|කියන්න)/iu,
+    password: /(?:මුරපදය|මුරපද|රහස් අංකය|pin).{0,45}(?:එවන්න|ලබා දෙන්න|බෙදා ගන්න|ඇතුළත් කරන්න|කියන්න)/iu,
+    personal: /(?:බැංකු ගිණුම් අංකය|කාඩ්පත් විස්තර|හැඳුනුම්පත් අංකය|cvv).{0,45}(?:එවන්න|ලබා දෙන්න|බෙදා ගන්න|ඇතුළත් කරන්න|කියන්න)/iu,
+    urgency: /(?:දැන්ම ක්‍රියා කරන්න|වහාම ක්‍රියා කරන්න|අවසන් අනතුරු ඇඟවීම|ගිණුම (?:අත්හිටුවනු|වසා) ලැබේ)/u,
+    payment: /(?:ගාස්තුවක්|මුදල්|අත්තිකාරම් මුදලක්).{0,35}(?:ගෙවන්න|එවන්න|තැන්පත් කරන්න)/u,
+    prize: /(?:ත්‍යාගයක් දිනා|ජයග්‍රාහකයා|ලොතරැයි|ත්‍යාගය ලබා)/u,
+    job: /(?:රැකියාව|රැකියා අවස්ථාව|බඳවා ගැනීම)/u,
+    financial: /(?:ආයෝජනය|ණය මුදල|ක්‍රිප්ටෝ)/u,
+    link: /(?:සබැඳිය|ලින්ක් එක).{0,25}(?:ක්ලික් කරන්න|විවෘත කරන්න)/u,
+  },
+  {
+    script: /\p{Script=Tamil}/u,
+    protective: /(?:பகிர வேண்டாம்|அனுப்ப வேண்டாம்|வழங்க வேண்டாம்|வெளியிட வேண்டாம்)/u,
+    otp: /(?:otp|ஓடிபி|ஒருமுறை கடவுக்குறியீடு|சரிபார்ப்பு குறியீடு).{0,45}(?:அனுப்புங்கள்|பகிருங்கள்|வழங்குங்கள்|உள்ளிடுங்கள்|சொல்லுங்கள்)/iu,
+    password: /(?:கடவுச்சொல்|ரகசிய எண்|pin).{0,45}(?:அனுப்புங்கள்|பகிருங்கள்|வழங்குங்கள்|உள்ளிடுங்கள்|சொல்லுங்கள்)/iu,
+    personal: /(?:வங்கி கணக்கு எண்|அட்டை விவரங்கள்|அடையாள அட்டை எண்|cvv).{0,45}(?:அனுப்புங்கள்|பகிருங்கள்|வழங்குங்கள்|உள்ளிடுங்கள்|சொல்லுங்கள்)/iu,
+    urgency: /(?:உடனே செயல்படுங்கள்|இப்போதே செயல்படுங்கள்|இறுதி எச்சரிக்கை|கணக்கு (?:முடக்கப்படும்|மூடப்படும்))/u,
+    payment: /(?:கட்டணம்|பணம்|முன்பணம்).{0,35}(?:செலுத்துங்கள்|அனுப்புங்கள்|வைப்பிடுங்கள்)/u,
+    prize: /(?:பரிசு வென்ற|வெற்றியாளர்|லாட்டரி|பரிசைப் பெற)/u,
+    job: /(?:வேலை வாய்ப்பு|வேலை|ஆட்சேர்ப்பு)/u,
+    financial: /(?:முதலீடு|கடன்|கிரிப்டோ)/u,
+    link: /(?:இணைப்பு|லிங்க்).{0,25}(?:கிளிக் செய்யுங்கள்|திறக்குங்கள்)/u,
+  },
+];
+
 function hasActiveMatch(clause, pattern) {
   if (conditionalAdvice.test(clause)) return false;
   // Check the words before each occurrence so that separate requests remain visible.
@@ -52,6 +81,15 @@ function enoughEnglishText(text) {
     /\b(?:a|an|and|the|you|your|me|we|our|is|are|was|has|have|will|to|at|for|in|on|with|this|that|can|please)\b/.test(text);
 }
 
+function enoughSupportedText(text) {
+  if (enoughEnglishText(text)) return true;
+  return nativeRules.some(({ script }) => {
+    const words = text.split(/\s+/u).filter((word) => script.test(word));
+    const letters = words.join("").match(/\p{Letter}/gu)?.length ?? 0;
+    return words.length >= 3 && letters >= 8;
+  });
+}
+
 export function analyzeMessageRules(message) {
   if (typeof message !== "string" || message.length > MAX_MESSAGE_LENGTH) {
     return { findings: [], suggestedCategory: "unknown", hasSufficientEvidence: false };
@@ -62,24 +100,35 @@ export function analyzeMessageRules(message) {
   const clauses = text.split(/[.!?;\r\n]+|\b(?:but|however)\b/);
   const findings = new Map();
   const add = (code) => findings.set(code, makeFinding(code));
+  const nativeContext = { urgency: false, payment: false, prize: false, job: false, financial: false, link: false };
   for (const clause of clauses) {
     for (const [code, pattern] of disclosurePatterns) {
       if (hasActiveMatch(clause, pattern)) add(code);
     }
+    for (const rules of nativeRules) {
+      if (!rules.script.test(clause)) continue;
+      const protective = rules.protective.test(clause);
+      if (!protective && rules.otp.test(clause)) add("otp_request");
+      if (!protective && rules.password.test(clause)) add("password_request");
+      if (!protective && rules.personal.test(clause)) add("sensitive_information_request");
+      for (const key of Object.keys(nativeContext)) {
+        if (!protective && rules[key].test(clause)) nativeContext[key] = true;
+      }
+    }
   }
 
-  const pressed = pressure.test(text);
+  const pressed = pressure.test(text) || nativeContext.urgency;
   if (pressed) add("urgency");
   if (secrecy.test(text)) add("social_engineering");
 
   const asksForSecret = findings.has("otp_request") || findings.has("password_request");
   const asksForDetails = findings.has("sensitive_information_request");
-  const asksForPayment = clauses.some(supportedPayment);
-  const asksForLink = linkRequest.test(text);
-  const jobContext = job.test(text);
-  const prizeContext = prize.test(text) || (reward.test(text) && asksForPayment);
+  const asksForPayment = clauses.some(supportedPayment) || nativeContext.payment;
+  const asksForLink = linkRequest.test(text) || nativeContext.link;
+  const jobContext = job.test(text) || nativeContext.job;
+  const prizeContext = prize.test(text) || nativeContext.prize || (reward.test(text) && asksForPayment);
   const shoppingContext = shopping.test(text);
-  const financialContext = financial.test(text);
+  const financialContext = financial.test(text) || nativeContext.financial;
   const extraordinaryOffer = implausible.test(text);
 
   const advance = asksForPayment && (jobContext || prizeContext || financialContext ||
@@ -113,6 +162,6 @@ export function analyzeMessageRules(message) {
   return {
     findings: [...findings.values()],
     suggestedCategory,
-    hasSufficientEvidence: findings.size > 0 || enoughEnglishText(text),
+    hasSufficientEvidence: findings.size > 0 || enoughSupportedText(text),
   };
 }

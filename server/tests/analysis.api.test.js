@@ -48,7 +48,7 @@ describe("analysis API", () => {
       const response = await local.post(urlPath)
         .send({ url: "http://192.0.2.44/a?secret=synthetic-query-value" }).expect(200);
       const { data } = analysisResponseSchema.parse(response.body);
-      expect(data).toMatchObject({ scanType: "url", riskScore: 30, riskLevel: "caution", analysisMode: "rule_based" });
+      expect(data).toMatchObject({ scanType: "url", riskScore: 75, riskLevel: "high", analysisMode: "rule_based" });
       expect(data.warningSigns).toMatchObject([
         { code: "insecure_protocol", source: "rules" }, { code: "ip_address_url", source: "rules" },
       ]);
@@ -65,10 +65,10 @@ describe("analysis API", () => {
     }
   });
 
-  it("returns unknown for a normal-looking HTTPS URL without stronger evidence", async () => {
+  it("returns a low observed risk for a normal-looking valid HTTPS URL", async () => {
     const response = await request(app).post(urlPath).send({ url: "https://example.org/" }).expect(200);
     expect(analysisResponseSchema.parse(response.body).data)
-      .toMatchObject({ riskScore: null, riskLevel: "unknown", scamCategory: "unknown" });
+      .toMatchObject({ riskScore: 0, riskLevel: "low", scamCategory: "unknown", warningSigns: [] });
   });
 
   it("supports the full schema length even with escaped Unicode JSON", async () => {

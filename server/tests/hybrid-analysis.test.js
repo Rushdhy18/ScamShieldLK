@@ -60,7 +60,7 @@ describe("integrated scanner", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected external call"));
     try {
       const report = await scan("url", "http://192.0.2.44/verify?account=fictional-query");
-      expect(report).toMatchObject({ analysisMode: "hybrid", riskScore: 30, warningSigns: [
+      expect(report).toMatchObject({ analysisMode: "hybrid", riskScore: 75, riskLevel: "high", warningSigns: [
         { code: "insecure_protocol", severity: "low", source: "both" }, { code: "ip_address_url", source: "rules" },
       ] });
       expect(create.mock.calls[0][0].input).not.toMatch(/192\.0\.2|fictional-query/);
@@ -98,7 +98,7 @@ describe("integrated scanner", () => {
       const { scan } = scanner({ data: { ...result, language, summary: explanation,
         findings: [{ ...otp, title: explanation, description: explanation }] } });
       expect(await scan("message", content, language)).toMatchObject({
-        language, riskScore: 40, analysisMode: "hybrid", warningSigns: [{ source: "ai" }],
+        language, riskScore: 75, analysisMode: "hybrid", warningSigns: [{ source: "both" }],
       });
     });
 
@@ -120,9 +120,9 @@ describe("integrated scanner", () => {
     expect(report).toMatchObject({ analysisMode: "rule_based", riskScore: 75, warningSigns: [{ source: "rules" }] });
   });
 
-  it("does not convert an unsupported claim into a numerical score", async () => {
+  it("keeps an unsupported AI claim out of a valid URL's low syntax result", async () => {
     const report = await scanner().scan("url", "https://example.invalid/library");
-    expect(report).toMatchObject({ riskScore: null, riskLevel: "unknown", analysisMode: "rule_based", warningSigns: [] });
+    expect(report).toMatchObject({ riskScore: 0, riskLevel: "low", analysisMode: "rule_based", warningSigns: [] });
   });
 
   it.each([{ GEMINI_ENABLED: "false" }, { GEMINI_API_KEY: "" }, { GEMINI_MODEL: "" }])(

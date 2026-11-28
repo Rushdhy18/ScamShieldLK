@@ -53,6 +53,8 @@ export function analyzeUrlRules(value, { shortenerHosts = shorteners } = {}) {
   return {
     findings,
     suggestedCategory: misleading || unusualDomain || (encoded && url.ipVersion) ? "malicious_link" : "unknown",
-    hasSufficientEvidence: findings.length > 0,
+    // A valid web address is enough evidence to report that the syntax checks
+    // found no warning signs. This does not claim that the unvisited site is safe.
+    hasSufficientEvidence: true,
   };
 }

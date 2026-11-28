@@ -3,6 +3,7 @@ import { makeFinding } from "../src/engines/findings.js";
 import { analyzeMessageRules } from "../src/engines/message.engine.js";
 import { aggregateRiskAssessment } from "../src/engines/risk.engine.js";
 import { generateRecommendations } from "../src/engines/recommendation.engine.js";
+import { reportLocale } from "../src/locales/reports.js";
 
 const score = (...findings) => aggregateRiskAssessment({
   scanType: "message",
@@ -45,6 +46,16 @@ describe("risk aggregation", () => {
     expect(aggregateRiskAssessment(input)).toEqual(result);
   });
 
+  it("floors an insecure HTTP URL at high risk", () => {
+    const ruleResult = {
+      findings: [makeFinding("insecure_protocol")],
+      suggestedCategory: "unknown",
+      hasSufficientEvidence: true,
+    };
+    expect(aggregateRiskAssessment({ scanType: "url", ruleResult, language: "en" }))
+      .toMatchObject({ riskScore: 75, riskLevel: "high" });
+  });
+
   it("distinguishes insufficient input from benign observed text and localizes the report", () => {
     const assessMessage = (message) => aggregateRiskAssessment({
       scanType: "message", ruleResult: analyzeMessageRules(message), language: "si",
@@ -85,5 +96,20 @@ describe("recommendations", () => {
   it("suggests independent verification when no score can be assigned", () => {
     const advice = generateRecommendations({ scanType: "url", riskLevel: "unknown", warningSigns: [] });
     expect(advice).toEqual([expect.stringMatching(/too little information.*independently/iu)]);
+  });
+
+  it("only recommends actions tied to the detected problem", () => {
+    const cleanUrl = aggregateRiskAssessment({
+      scanType: "url", language: "en",
+      ruleResult: { findings: [], suggestedCategory: "unknown", hasSufficientEvidence: true },
+    });
+    expect(generateRecommendations(cleanUrl)).toEqual([reportLocale("en").advice.low]);
+
+    const riskyUrl = aggregateRiskAssessment({
+      scanType: "url", language: "en",
+      ruleResult: { findings: [makeFinding("insecure_protocol"), makeFinding("ip_address_url")],
+        suggestedCategory: "unknown", hasSufficientEvidence: true },
+    });
+    expect(generateRecommendations(riskyUrl)).toEqual([reportLocale("en").advice.link]);
   });
 });

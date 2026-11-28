@@ -64,4 +64,29 @@ describe("message rules", () => {
   it("accepts Unicode alongside a supported English rule", () => {
     expect(codes("ආයුබෝවන්. வணக்கம். Send your OTP.")).toEqual(["otp_request"]);
   });
+
+  it.each([
+    ["ඔබගේ OTP කේතය දැන් එවන්න.", "otp_request", "phishing"],
+    ["ඔබගේ මුරපදය අපට ලබා දෙන්න.", "password_request", "phishing"],
+    ["ඔබගේ බැංකු ගිණුම් අංකය ලබා දෙන්න.", "sensitive_information_request", "unknown"],
+    ["நீங்கள் OTP குறியீட்டை உடனே அனுப்புங்கள்.", "otp_request", "phishing"],
+    ["உங்கள் கடவுச்சொல்லை எங்களுக்கு அனுப்புங்கள்.", "password_request", "phishing"],
+    ["உங்கள் வங்கி கணக்கு எண்ணை வழங்குங்கள்.", "sensitive_information_request", "unknown"],
+    ["நீங்கள் பரிசு வென்றுள்ளீர்கள். அதைப் பெற கட்டணம் செலுத்துங்கள்.", "advance_payment", "lottery_prize"],
+  ])("detects Sinhala and Tamil requests: %s", (message, code, category) => {
+    expect(analyzeMessageRules(message)).toMatchObject({
+      findings: expect.arrayContaining([expect.objectContaining({ code })]),
+      suggestedCategory: category,
+      hasSufficientEvidence: true,
+    });
+  });
+
+  it.each([
+    "ඔබගේ OTP කිසිවෙකුට ලබා නොදෙන්න.",
+    "OTP யாருக்கும் பகிர வேண்டாம்.",
+  ])("does not flag native-language protective advice: %s", (message) => {
+    expect(analyzeMessageRules(message)).toEqual({
+      findings: [], suggestedCategory: "unknown", hasSufficientEvidence: true,
+    });
+  });
 });

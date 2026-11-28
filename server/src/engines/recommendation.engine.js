@@ -2,7 +2,6 @@ const linkCodes = new Set([
   "suspicious_link", "suspicious_domain", "misleading_subdomain", "shortened_url",
   "ip_address_url", "encoded_url", "insecure_protocol",
 ]);
-const paymentCategories = new Set(["financial_scam", "shopping_scam", "lottery_prize"]);
 
 // Optional, public wording the model may select when it fits an accepted indicator.
 export const additionalAdvice = new Map([
@@ -10,7 +9,7 @@ export const additionalAdvice = new Map([
   ["Save a copy of the request for your own records.", ["impersonation", "advance_payment", "social_engineering"]],
 ]);
 
-export function generateRecommendations({ scanType, riskLevel, warningSigns, scamCategory, language = "en" }, suggestions = []) {
+export function generateRecommendations({ scanType, riskLevel, warningSigns, language = "en" }, suggestions = []) {
   const codes = new Set(warningSigns.map(({ code }) => code));
   const advice = new Set();
   const wording = reportLocale(language).advice;
@@ -20,7 +19,7 @@ export function generateRecommendations({ scanType, riskLevel, warningSigns, sca
     advice.add(wording.secrets);
     advice.add(verify);
   }
-  if (codes.has("advance_payment") || codes.has("sensitive_information_request") || paymentCategories.has(scamCategory)) {
+  if (codes.has("advance_payment") || codes.has("sensitive_information_request")) {
     advice.add(wording.payment);
     advice.add(wording.bank);
   }

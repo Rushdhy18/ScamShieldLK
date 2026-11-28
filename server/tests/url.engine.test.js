@@ -26,10 +26,17 @@ describe("URL rules", () => {
     "https://வணக்கம்.example/verify",
     "https://example.org/?secret=synthetic-private-marker",
     "https://example.org/visit/short.example.invalid",
+  ])("treats a valid ordinary address as sufficient for a low-risk syntax result: %s", (url) => {
+    expect(analyzeUrlRules(url)).toEqual({
+      findings: [], suggestedCategory: "unknown", hasSufficientEvidence: true,
+    });
+  });
+
+  it.each([
     "https://[broken]",
     "ftp://example.invalid/",
     "https://user:placeholder@example.org",
-  ])("leaves %s unclassified in the local rules", (url) => {
+  ])("leaves an invalid or unsupported address unclassified: %s", (url) => {
     expect(analyzeUrlRules(url)).toEqual({
       findings: [], suggestedCategory: "unknown", hasSufficientEvidence: false,
     });

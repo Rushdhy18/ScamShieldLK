@@ -88,8 +88,10 @@ export function aggregateRiskAssessment({ scanType, ruleResult, aiResult, citati
   const criticalDisclosure = ruleResult.findings.some(({ code, severity }) =>
     credentialCodes.has(code) && severity === "high"
   );
+  const insecureHttpAddress = scanType === "url" && ruleCodes.has("insecure_protocol");
   const score = scoreWarnings(warningSigns);
-  const riskScore = hasEvidence ? Math.min(100, Math.max(score, criticalDisclosure ? 75 : 0)) : null;
+  const deterministicFloor = criticalDisclosure || insecureHttpAddress ? 75 : 0;
+  const riskScore = hasEvidence ? Math.min(100, Math.max(score, deterministicFloor)) : null;
   const scamCategory = selectCategory(ruleResult.suggestedCategory, ai, aiFindings, citations);
 
   const actualLanguage = reportLocale(language) === reportLocale("en") && language !== "en" ? "en" : language;
