@@ -28,7 +28,7 @@ describe("analysis API", () => {
     const { data } = analysisResponseSchema.parse(response.body);
     expect(data).toMatchObject({
       scanType: "message", riskScore: 75, riskLevel: "high", scamCategory: "phishing",
-      analysisMode: "rule_based", language: "en",
+      analysisMode: "rule_based", language: "si",
       warningSigns: [{ code: "password_request", source: "rules" }],
     });
     expect(data.recommendations.length).toBeGreaterThan(0);
@@ -76,7 +76,7 @@ describe("analysis API", () => {
     const response = await request(app).post(messagePath).type("json")
       .send('{"message":"' + escaped + '","language":"si"}').expect(200);
     expect(analysisResponseSchema.parse(response.body).data)
-      .toMatchObject({ language: "en", riskLevel: "unknown" });
+      .toMatchObject({ language: "si", riskLevel: "unknown" });
   });
 
   it.each([

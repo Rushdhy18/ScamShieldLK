@@ -3,6 +3,7 @@ import { geminiResultSchema } from "../schemas/analysis.schema.js";
 import { getRiskLevel } from "../utils/risk.utils.js";
 import { makeFinding } from "./findings.js";
 import { checkEvidence } from "./ai-evidence.js";
+import { reportLocale } from "../locales/reports.js";
 
 const severityPoints = Object.freeze({ low: 10, medium: 20, high: 40 });
 const credentialCodes = new Set(["otp_request", "password_request"]);
@@ -91,13 +92,18 @@ export function aggregateRiskAssessment({ scanType, ruleResult, aiResult, citati
   const riskScore = hasEvidence ? Math.min(100, Math.max(score, criticalDisclosure ? 75 : 0)) : null;
   const scamCategory = selectCategory(ruleResult.suggestedCategory, ai, aiFindings, citations);
 
+  const actualLanguage = reportLocale(language) === reportLocale("en") && language !== "en" ? "en" : language;
+  const localizedWarnings = warningSigns.map((finding) => {
+    const wording = reportLocale(actualLanguage).warnings[finding.code];
+    return wording ? { ...finding, title: wording[0], description: wording[1] } : finding;
+  });
   return {
     scanType,
     riskScore,
     riskLevel: getRiskLevel(riskScore),
     scamCategory: riskScore === null ? "unknown" : scamCategory,
-    warningSigns,
-    language: DEFAULT_LANGUAGE,
+    warningSigns: localizedWarnings,
+    language: actualLanguage,
     analysisMode: usesAi ? "hybrid" : "rule_based",
   };
 }

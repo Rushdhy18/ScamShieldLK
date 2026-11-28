@@ -1,6 +1,7 @@
 import { useState } from "react";
 import AnalysisResults from "../components/results/AnalysisResults.jsx";
 import { previews } from "./previewFixtures.js";
+import { getCopy } from "../locales/index.js";
 
 export default function ResultPreview({ language }) {
   const [index, setIndex] = useState(0);
@@ -14,7 +15,7 @@ export default function ResultPreview({ language }) {
         </select>
       </label>
       <p className="preview-label">Simulated example · No scan was performed</p>
-      <AnalysisResults assessment={previews[index].response.data} requestedLanguage={language} />
+      <AnalysisResults assessment={previews[index].response.data} requestedLanguage={language} copy={getCopy(language)} />
     </details>
   );
 }

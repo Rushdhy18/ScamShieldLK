@@ -1,14 +1,14 @@
 import { Link2, MessageSquare, ShieldCheck, ScanLine } from "lucide-react";
 
-export default function HeroSection() {
+export default function HeroSection({ copy }) {
   return (
     <section id="home" className="hero">
       <div className="wrap hero-inner">
         <div>
-          <p className="eyebrow"><span /> Digital safety for Sri Lanka</p>
-          <h1>Think Before<br /><em>You Click.</em></h1>
-          <p className="hero-copy">Check suspicious messages and links for warning signs. Get practical guidance on what to do next.</p>
-          <a className="button primary" href="#scanner"><ScanLine size={18} aria-hidden="true" /> Open scanner</a>
+          <p className="eyebrow"><span />{copy.hero.eyebrow}</p>
+          <h1>{copy.hero.first}<br /><em>{copy.hero.second}</em></h1>
+          <p className="hero-copy">{copy.hero.body}</p>
+          <a className="button primary" href="#scanner"><ScanLine size={18} aria-hidden="true" />{copy.hero.action}</a>
         </div>
         <div className="hero-graphic" aria-hidden="true">
           <div className="radar">

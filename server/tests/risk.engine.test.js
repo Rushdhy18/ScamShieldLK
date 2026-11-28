@@ -45,11 +45,11 @@ describe("risk aggregation", () => {
     expect(aggregateRiskAssessment(input)).toEqual(result);
   });
 
-  it("distinguishes insufficient input from benign observed text and falls back to English", () => {
+  it("distinguishes insufficient input from benign observed text and localizes the report", () => {
     const assessMessage = (message) => aggregateRiskAssessment({
       scanType: "message", ruleResult: analyzeMessageRules(message), language: "si",
     });
-    expect(assessMessage("OK")).toMatchObject({ riskScore: null, riskLevel: "unknown", language: "en" });
+    expect(assessMessage("OK")).toMatchObject({ riskScore: null, riskLevel: "unknown", language: "si" });
     expect(assessMessage("Do not send your OTP.")).toMatchObject({ riskScore: 0, riskLevel: "low" });
   });
 

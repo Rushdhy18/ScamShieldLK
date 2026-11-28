@@ -1,10 +1,8 @@
-import { riskLabels } from "../../locales/en.js";
-
-export default function RiskGauge({ score, level }) {
+export default function RiskGauge({ score, level, copy }) {
   return (
-    <div className="gauge" data-risk={level}>
+    <div className="gauge" data-risk={level} role="group" aria-label={copy.riskLabels[level] ?? copy.riskLabels.unknown}>
       <div className="gauge-value">
-        <strong>{riskLabels[level]}</strong>
+        <strong>{copy.riskLabels[level] ?? copy.riskLabels.unknown}</strong>
         {score !== null && <span>{score}<small> / 100</small></span>}
       </div>
       {score !== null && (
@@ -12,10 +10,10 @@ export default function RiskGauge({ score, level }) {
           <div className="gauge-track" aria-hidden="true">
             <i style={{ left: `${score}%` }} />
           </div>
-          <p>Heuristic risk indicator</p>
+          <p>{copy.result.heuristic}</p>
         </>
       )}
-      {score === null && <p>There was too little evidence to assign a risk score.</p>}
+      {score === null && <p>{copy.result.unknown}</p>}
     </div>
   );
 }

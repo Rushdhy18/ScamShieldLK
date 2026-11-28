@@ -93,12 +93,12 @@ describe("integrated scanner", () => {
 
   it.each([["si", "ඔබේ OTP කේතය මට එවන්න", "රහස් කේතය ඉල්ලයි"],
     ["ta", "உங்கள் ஓடிபி குறியீட்டை எனக்கு அனுப்புங்கள்", "ரகசியக் குறியீட்டைக் கேட்கிறது"]])(
-    "can ground an entirely %s credential request and keeps the public report in English",
+    "can ground an entirely %s credential request and localize the public report",
     async (language, content, explanation) => {
       const { scan } = scanner({ data: { ...result, language, summary: explanation,
         findings: [{ ...otp, title: explanation, description: explanation }] } });
       expect(await scan("message", content, language)).toMatchObject({
-        language: "en", riskScore: 40, analysisMode: "hybrid", warningSigns: [{ source: "ai" }],
+        language, riskScore: 40, analysisMode: "hybrid", warningSigns: [{ source: "ai" }],
       });
     });
 
@@ -159,7 +159,7 @@ describe("integrated scanner", () => {
       const { scan, create } = scanner({ data: { ...result, language, summary: text,
         findings: [{ ...otp, title: text, description: text }] } });
       const report = await scan("message", "Send your OTP. " + text, language);
-      expect(report).toMatchObject({ language: "en", analysisMode: "hybrid", riskScore: 75 });
+      expect(report).toMatchObject({ language, analysisMode: "hybrid", riskScore: 75 });
       expect(create.mock.calls[0][0].input).toContain(text);
     });
 

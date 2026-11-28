@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { generateRecommendations } from "../engines/recommendation.engine.js";
 import { analysisResponseSchema } from "../schemas/analysis.schema.js";
+import { reportLocale } from "../locales/reports.js";
 
 export function buildAnalysisResponse(assessment, suggestions = []) {
   const { scanType, warningSigns, riskLevel } = assessment;
   const hybrid = assessment.analysisMode === "hybrid";
+  const copy = reportLocale(assessment.language).summary;
   let summary;
-  if (riskLevel === "unknown") summary = "There was too little information for the rules to estimate risk.";
-  else if (!warningSigns.length) summary = "The rules found no warning signs in the submitted message.";
-  else summary = (hybrid ? "Local checks and AI-assisted analysis" : "Local checks") +
-    " identified " + warningSigns.length + (warningSigns.length === 1 ? " warning sign" : " warning signs") +
-    ". The heuristic risk level is " + riskLevel + ". Verify the request independently.";
+  if (riskLevel === "unknown") summary = copy.unknown;
+  else if (!warningSigns.length) summary = copy.clear;
+  else summary = copy.signs(assessment.analysisMode, warningSigns.length, riskLevel);
 
-  const urlLimitation = scanType === "url" ? " Only the address was analysed. The website was never visited or verified." : "";
+  const urlLimitation = scanType === "url" ? copy.url : "";
   return analysisResponseSchema.parse({
     success: true,
     data: {
@@ -20,7 +20,7 @@ export function buildAnalysisResponse(assessment, suggestions = []) {
       scanId: randomUUID(),
       summary,
       recommendations: generateRecommendations(assessment, hybrid ? suggestions : []),
-      disclaimer: "The score is a heuristic risk indicator. It cannot establish safety, measure the probability of fraud or confirm fraud." + urlLimitation,
+      disclaimer: copy.disclaimer + urlLimitation,
       analyzedAt: new Date().toISOString(),
     },
   });

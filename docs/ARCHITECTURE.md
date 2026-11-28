@@ -23,7 +23,11 @@ flowchart LR
 3. The rule engine evaluates text or parsed URL patterns locally.
 4. The orchestration service retains rule findings in memory and attempts a bounded Gemini analysis. The service sends indexed, minimized sentences or URL metadata. It validates structured output, language and private evidence references. Only the configured provider receives a network request.
 5. The risk aggregator checks each cited item, merges supported indicators and computes the heuristic score. Deterministic warnings keep their severity. The backend generates the scan ID, timestamp, summary and safe recommendations, then validates the response. A model failure or an empty set of supported suggestions produces an HTTP 200 rules-only report. An honest unknown assessment has a null score. Failure of the required local checks returns HTTP 503.
-6. React displays the risk, warnings, advice and limits of the assessment. The response language identifies the language actually returned, so React can tell the user about a fallback. Machine identifiers remain stable across languages.
+6. React displays localized interface text, risk labels, warnings, advice and assessment limits. The browser stores only a validated language code. Report content keeps the language returned by Express when the interface language changes. Machine identifiers remain stable across languages.
+
+## Translation
+
+The client has matching English, Sinhala and Tamil dictionaries in `client/src/locales/`. Express uses `server/src/locales/reports.js` to translate deterministic warning codes, advice, summaries and disclaimers after scoring. Gemini receives the selected output language and can analyze input written in another language. The public report uses the backend catalog for safety wording. Translation does not change finding codes or risk scores. The rule engine has limited detection coverage for Sinhala and Tamil text.
 
 ## Security and privacy
 

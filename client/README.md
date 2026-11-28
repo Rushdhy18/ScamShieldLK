@@ -2,7 +2,7 @@
 
 The single page includes responsive navigation, two scanner modes, a result panel and practical safety tips. The footer checks the Express health endpoint. The scanner posts the selected language and content to relative Express endpoints and displays the returned hybrid or rules-only assessment.
 
-The interface uses English labels from the localization foundation and sends the selected `en`, `si` or `ta` code with each request. Results identify the actual explanation language and announce a fallback when it differs. Full interface translation and live multilingual analysis are pending.
+The interface has English, Sinhala and Tamil dictionaries and sends the selected `en`, `si` or `ta` code with each request. It saves only the language preference. Changing languages keeps the input and current report. Explicitly scan again to request a report in the new language. Results identify the actual report language. Native-language review and live multilingual Gemini verification remain pending.
 
 ## Local verification
 

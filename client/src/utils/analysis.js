@@ -2,19 +2,19 @@ import { categoryLabels, languages, riskLabels, scanLabels, severityLabels, sour
 
 export const limits = { message: 5000, url: 2048 };
 
-export function validateInput(type, value, language) {
+export function validateInput(type, value, language, messages) {
   const content = value.trim();
-  if (!content) return type === "url" ? "Enter a web address to continue." : "Enter a message to continue.";
-  if (content.length > limits[type]) return "Shorten the input to fit the character limit.";
+  if (!content) return type === "url" ? messages?.emptyUrl ?? "Enter a web address to continue." : messages?.emptyMessage ?? "Enter a message to continue.";
+  if (content.length > limits[type]) return messages?.tooLong ?? "Shorten the input to fit the character limit.";
   if (type === "url") {
     const authority = /^https?:\/\/([^/?#]+)/i.exec(content)?.[1];
     if (!authority || authority.includes("@") || /[\s\\\x00-\x1f\x7f]/.test(content) || !URL.canParse(content)) {
-      return "Enter a complete HTTP or HTTPS address without login details.";
+      return messages?.invalidUrl ?? "Enter a complete HTTP or HTTPS address without login details.";
     }
   }
   const body = type === "url" ? { url: content, language } : { message: content, language };
   if (new TextEncoder().encode(JSON.stringify(body)).length > 16 * 1024) {
-    return "This submission exceeds the request size limit. Shorten it and try again.";
+    return messages?.tooLarge ?? "This submission exceeds the request size limit. Shorten it and try again.";
   }
   return "";
 }

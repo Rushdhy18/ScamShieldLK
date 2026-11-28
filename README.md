@@ -82,8 +82,10 @@ The JavaScript workspaces use React, Vite, Tailwind CSS and Lucide React for the
 
 Codex assisted with Phase 01 implementation and verification. See [AGENTS.md](AGENTS.md) for team ownership and development rules.
 
-## Current limitations
+## Languages and accessibility
 
-All public reports currently use the English safety catalog. Sinhala and Tamil selections reach Gemini and the dashboard explains the English fallback. Full interface translation is planned. The rules and evidence checks have limited language and pattern coverage. Both engines can miss scams or flag legitimate content. The score has no calibrated probability interpretation.
+The core interface and deterministic safety reports support English, Sinhala and Tamil. The selected language is stored as a language code in browser storage. Messages and reports stay in memory. Changing the interface language preserves entered content and existing results, and does not trigger another Gemini request. A report retains its original language until the user explicitly scans again. The page language, labels, live status text, keyboard focus and reduced-motion handling support the core workflow.
+
+Gemini receives the selected output language independently of the input text. Its output is validated, and local safety wording is used for accepted findings. Static translations require no provider request. The rules and evidence checks have limited Sinhala and Tamil detection coverage. Native-language review of translated wording and live Gemini verification remain pending. Both engines can miss scams or flag legitimate content. The score has no calibrated probability interpretation.
 
 Phase 06 verification on 28 November 2026 covered both scanners in Edge, including a disabled-Gemini run, and the production dashboard against Express with a mocked provider. Live Google verification is pending because a Gemini key was not configured in the verification environment.

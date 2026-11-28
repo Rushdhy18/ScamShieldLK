@@ -92,7 +92,7 @@ Text fields are non-empty after trimming. The arrays may be empty. Warning sever
 
 Use `null` only with `unknown` when evidence is insufficient to score. A score is a heuristic indicator and cannot establish safety.
 
-The contract supports `en` (English), `si` (Sinhala) and `ta` (Tamil). Machine identifiers stay the same in every language. Both endpoints pass the requested language to Gemini. The public safety catalog currently produces English reports and identifies them as `en` in `data.language` so the frontend can disclose any fallback.
+The contract supports `en` (English), `si` (Sinhala) and `ta` (Tamil). Machine identifiers stay the same in every language. Both endpoints pass the requested language to Gemini. Deterministic warning text, safety actions, summaries and disclaimers use the requested language. The response identifies the language actually returned. Detection coverage differs from translation coverage.
 
 ## Scam categories
 
