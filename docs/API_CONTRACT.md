@@ -12,7 +12,7 @@ Available now. Returns HTTP 200 with no request body required.
 
 ## POST /api/analyze/message
 
-Planned for Phases 04 and 06. Assesses the text of a message or advertisement. A bare route call currently receives HTTP 404.
+Available for rule based analysis in Phase 04. Assesses the text of a message or advertisement.
 
 ```json
 {"message":"The library closes at six today.","language":"en"}
@@ -22,7 +22,7 @@ Planned for Phases 04 and 06. Assesses the text of a message or advertisement. A
 
 ## POST /api/analyze/url
 
-Planned for Phases 04 and 06. Assesses URL patterns locally. A bare route call currently receives HTTP 404.
+Available for rule based analysis in Phase 04. Assesses URL patterns locally.
 
 ```json
 {"url":"http://example.org/library","language":"en"}
@@ -30,11 +30,11 @@ Planned for Phases 04 and 06. Assesses URL patterns locally. A bare route call c
 
 `url` is a required string. It is trimmed and must be at most 2048 characters long after trimming. The URL must parse and include an explicit HTTP or HTTPS scheme and host. Reject malformed URLs, credentials in the authority, whitespace or backslashes inside the URL, and other schemes, including `javascript:`, `file:` and `data:`. Valid syntax does not establish trust. Analysis never visits, fetches, resolves or opens the URL.
 
-Both request bodies reject unknown fields. `language` may be omitted and defaults to `en`. Length limits count JavaScript UTF-16 code units. The separate 16 KiB limit applies to the encoded JSON body.
+Both request bodies reject unknown fields. `language` may be omitted and defaults to `en`. Length limits count JavaScript UTF-16 code units. The analysis API separately caps the encoded JSON body at 64 KiB. The Phase 03 browser form applies a stricter 16 KiB limit.
 
-## Planned analysis response
+## Analysis response
 
-Both routes will use this envelope for HTTP 200. The example is illustrative.
+Both routes use this envelope for HTTP 200. The example is illustrative.
 
 ```json
 {
@@ -92,7 +92,7 @@ Text fields are non-empty after trimming. The arrays may be empty. Warning sever
 
 Use `null` only with `unknown` when evidence is insufficient to score. A score is a heuristic indicator and cannot establish safety.
 
-The contract supports `en` (English), `si` (Sinhala) and `ta` (Tamil). Machine identifiers stay the same in every language. The summary, warning titles and descriptions, recommendations and disclaimer should use the requested language. If unavailable, return an available language and identify it in `data.language` so the frontend can disclose the fallback. Translation is planned.
+The contract supports `en` (English), `si` (Sinhala) and `ta` (Tamil). Machine identifiers stay the same in every language. Phase 04 returns English explanations and identifies them as `en` in `data.language` so the frontend can disclose any fallback.
 
 ## Scam categories
 
@@ -124,4 +124,4 @@ The contract supports `en` (English), `si` (Sinhala) and `ta` (Tamil). Machine i
 
 Public messages are at most 300 characters. Use the stable code for frontend handling. Keep submissions, provider errors, stack traces and credentials out of responses. The shared browser helper preserves HTTP status and the advertised error code while using its own generic messages.
 
-Phase 02 applies the new errors to missing routes and Express request parsing errors. The analysis endpoints, provider calls and rate limiting are planned. See [security and privacy architecture](ARCHITECTURE.md#security-and-privacy).
+Phase 04 returns `rule_based` assessments and applies one shared rate limit across both analysis endpoints. The default is 30 requests per peer address in one minute, configured with `ANALYSIS_RATE_LIMIT`. The quota uses process memory, and forwarded IP headers do not affect it. Clients routed through the same development proxy can share a quota. When blocked, the API returns a `Retry-After` header. Provider calls remain planned. See [security and privacy architecture](ARCHITECTURE.md#security-and-privacy).

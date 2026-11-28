@@ -8,9 +8,11 @@ People in Sri Lanka encounter suspicious messages, phishing links and fraudulent
 
 Phase 01 provides the npm workspace, a responsive initialization screen and an Express health endpoint. The screen checks the API when opened, reports connection failures and offers a retry.
 
-Phase 02 adds strict request and response schemas, risk thresholds, consistent API errors and a shared browser API client. The analysis routes and detection engines are planned.
+Phase 02 adds strict request and response schemas, risk thresholds, consistent API errors and a shared browser API client.
 
 Phase 03 adds the message and URL scanner interface, validation, risk assessment components, language selection and safety tips. See the [frontend guide](client/README.md) for local verification and development previews.
+
+Phase 04 enables local rule analysis at `POST /api/analyze/message` and `POST /api/analyze/url`. The Express API returns heuristic assessments and practical recommendations using the existing response contract.
 
 - [System architecture](docs/ARCHITECTURE.md)
 - [Public API contract](docs/API_CONTRACT.md)
@@ -36,6 +38,7 @@ The server runs with defaults. To customize local settings, copy `server/.env.ex
 | Variable | Purpose |
 | --- | --- |
 | PORT | Backend port, default 5000. Adjust the Vite proxy if changing this. |
+| ANALYSIS_RATE_LIMIT | Analysis requests per peer address per minute, default 30 across both endpoints. |
 | NODE_ENV | Runtime environment, normally development locally. |
 | GEMINI_API_KEY | Reserved for a future server integration. Leave empty. |
 | GEMINI_MODEL | Reserved for future model selection. Leave empty. |
@@ -63,7 +66,7 @@ Unknown API routes return HTTP 404 with `{"success":false,"error":{"code":"NOT_F
 
 ## Stack and team
 
-The JavaScript workspaces use React, Vite, Tailwind CSS and Lucide React for the client, and Node.js, Express, dotenv and Helmet for the server. Concurrently runs local development. Zod, Express Rate Limit and the Google Gen AI SDK are installed for later phases.
+The JavaScript workspaces use React, Vite, Tailwind CSS and Lucide React for the client. The server uses Node.js, Express, dotenv, Helmet, Zod and Express Rate Limit. Concurrently runs local development. The Google Gen AI SDK is reserved for a later phase.
 
 | Role | Responsibility |
 | --- | --- |
@@ -76,4 +79,4 @@ Codex assisted with Phase 01 implementation and verification. See [AGENTS.md](AG
 
 ## Current limitations
 
-The interface is in English and can request English, Sinhala or Tamil analysis. The scanner reports when the API is unavailable. Live scam analysis, Gemini calls, translated explanations and production frontend hosting are pending.
+The rules and explanations currently cover English. The API accepts Sinhala and Tamil inputs and reports English as the actual explanation language. Local rules can miss scams or flag legitimate content. URL scans inspect address syntax without checking page contents or reputation. Gemini calls, translated explanations and production frontend hosting are pending.

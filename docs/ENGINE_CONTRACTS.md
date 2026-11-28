@@ -1,10 +1,10 @@
 # Internal engine contracts
 
-These interfaces are for later phases. Phase 02 provides shared schemas and `getRiskLevel(score)`.
+Phase 04 implements the deterministic rules, aggregation and response validation using the Phase 02 schemas and `getRiskLevel(score)`.
 
 ## Deterministic rules
 
-Implement `analyzeMessageRules(message)` and `analyzeUrlRules(url)` against validated inputs. Both return:
+`analyzeMessageRules(message)` and `analyzeUrlRules(url)` both return:
 
 ```js
 {
@@ -14,7 +14,11 @@ Implement `analyzeMessageRules(message)` and `analyzeUrlRules(url)` against vali
 }
 ```
 
-Use supported warning codes, severities and scam categories. Use `unknown` when category evidence is insufficient. Titles and descriptions may be localization keys within the rule engine. Localize them before building the public response. Findings must be deterministic and grounded in submitted content, with no external network access. A future internal evidence field may carry a privacy safe excerpt after redaction. The Phase 02 response and Gemini schemas omit excerpts.
+The message rules look for requests for codes, credentials and personal data, pressure, possible impersonation, suspect offers, advance fees, and requests to bypass safeguards. They inspect up to five distinct embedded HTTP or HTTPS URLs. When no rules match, enough recognizable English text can support a low observed risk assessment. Brief or unsupported language inputs can remain unknown.
+
+The URL rules detect HTTP, known shorteners, IP hosts, potentially misleading hostname structures, unusual encoding and combinations of unusual hostname patterns with sensitive path terms. Ordinary HTTPS addresses can remain unknown. The shortener list matches exact hostnames and is replaceable by callers. Internationalized names are accepted. The mixed script check covers a narrow set of lookalike patterns in context. It does not verify ownership, which domain is registered, reputation or page content.
+
+Offer categories use deterministic precedence in the order job, prize, financial and shopping. Credential requests, possible impersonation, suspicious links and social engineering supply broader categories when the offer categories lack support. Results omit raw excerpts and use English finding descriptions. The engines perform no network requests.
 
 ## Gemini service
 
@@ -35,16 +39,14 @@ The findings have human readable titles and descriptions. Treat submissions as d
 
 ## Risk aggregation
 
-The planned function is `aggregateRiskAssessment({ scanType, ruleResult, aiResult, language })`. An absent or invalid AI result is represented as unavailable to the aggregator. The aggregator prepares the final assessment for the Express application and uses `getRiskLevel` for the level.
+`aggregateRiskAssessment({ scanType, ruleResult, aiResult, language })` prepares the assessment and uses `getRiskLevel`. The Phase 04 controllers pass rules only. In an internal test, a valid optional English AI finding can contribute to a hybrid assessment using backend-authored descriptions. Provider calls and handling of provider prose belong to a later phase.
 
 - Merge duplicate warning codes before scoring. Assign `rules`, `ai` or `both` based on which validated findings contributed. Preserve serious deterministic warnings even when AI disagrees.
 - Discard unsupported AI findings by rejecting invalid provider output or handling them safely before aggregation. Ground warning descriptions in the submitted content.
 - Use `hybrid` when both engines contribute usable analysis. When AI fails and rules produce a usable assessment, return HTTP 200 with `rule_based`. When neither engine can produce a usable assessment, return HTTP 503.
 - If the available analysis completes without enough evidence to estimate risk, use `null` and `unknown`. Preserve the actual explanation language if translation falls back.
 
-### Proposed scoring policy
-
-Phase 04 should test and refine these starting weights.
+### Scoring policy
 
 | Finding severity | Points |
 | --- | ---: |
@@ -52,6 +54,6 @@ Phase 04 should test and refine these starting weights.
 | `medium` | 20 |
 | `high` | 40 |
 
-Score unique codes and cap the total at 100. Explicit requests for OTPs or passwords in a suspicious context may trigger a deterministic minimum of 75. A mere mention of OTPs or passwords does not trigger the minimum. AI findings alone cannot trigger that override. The score is a heuristic indicator. Even a low result cannot guarantee safety.
+Score unique codes and cap the total at 100. Credential disclosure codes, overlapping hostname signals and alternate IP encodings each contribute the strongest weight in their group. A broad link warning yields to more specific findings. Explicit deterministic requests for OTPs or passwords trigger a minimum of 75. Mentions, protective advice and AI findings alone do not trigger that override. The score is a heuristic indicator. Even a low result cannot guarantee safety.
 
 `getRiskLevel(score)` maps valid scores to the [published thresholds](API_CONTRACT.md#risk-and-language) and throws `RangeError` for invalid values. The threshold utility does not calculate a score.
