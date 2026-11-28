@@ -2,6 +2,7 @@ import { DEFAULT_LANGUAGE } from "../constants/analysis.constants.js";
 import { geminiResultSchema } from "../schemas/analysis.schema.js";
 import { getRiskLevel } from "../utils/risk.utils.js";
 import { makeFinding } from "./findings.js";
+import { checkEvidence } from "./ai-evidence.js";
 
 const severityPoints = Object.freeze({ low: 10, medium: 20, high: 40 });
 const credentialCodes = new Set(["otp_request", "password_request"]);
@@ -18,7 +19,8 @@ function mergeWarnings(ruleFindings, aiFindings) {
       merged.set(finding.code, { ...finding, source });
       return;
     }
-    const strongest = severityPoints[finding.severity] > severityPoints[previous.severity] ? finding : previous;
+    const strongest = previous.source === source && severityPoints[finding.severity] > severityPoints[previous.severity]
+      ? finding : previous;
     const attribution = previous.source === source ? source : "both";
     merged.set(finding.code, { ...strongest, source: attribution });
   }
@@ -44,14 +46,41 @@ function scoreWarnings(warningSigns) {
   return [...groups.values()].reduce((sum, points) => sum + points, 0);
 }
 
-export function aggregateRiskAssessment({ scanType, ruleResult, aiResult, language }) {
-  // Phase 04 has an English rule catalog. Keep an assessment in one language.
-  const explanationLanguage = language === DEFAULT_LANGUAGE ? language : DEFAULT_LANGUAGE;
+function selectCategory(ruleCategory, ai, accepted, citations) {
+  const codes = new Set(accepted.map(({ code }) => code));
+  if (!codes.size) return ruleCategory;
+  const supports = {
+    phishing: ["password_request", "otp_request", "sensitive_information_request"],
+    impersonation: ["impersonation"],
+    social_engineering: ["social_engineering"],
+    malicious_link: ["misleading_subdomain", "suspicious_domain"],
+  };
+  // A specific offer/identity classification from rules takes precedence. A supported
+  // credential request can refine a broader social engineering classification.
+  if (ruleCategory !== "unknown" && !(ruleCategory === "social_engineering" && ai.suggestedCategory === "phishing")) {
+    return ruleCategory;
+  }
+  const offerTerms = { fake_job: /\bjob offer\b/i, financial_scam: /\bloan\b/i, lottery_prize: /\bprize\b/i };
+  if (codes.has("advance_payment") && offerTerms[ai.suggestedCategory]?.test(citations.get("advance_payment")?.text)) {
+    return ai.suggestedCategory;
+  }
+  return supports[ai.suggestedCategory]?.some((code) => codes.has(code)) ? ai.suggestedCategory : ruleCategory;
+}
+
+export function aggregateRiskAssessment({ scanType, ruleResult, aiResult, citations, language }) {
   const candidate = aiResult == null ? null : geminiResultSchema.safeParse(aiResult);
-  const ai = candidate?.success && candidate.data.language === explanationLanguage ? candidate.data : null;
-  // Use curated descriptions until the provider integration can screen text for sensitive data.
-  const aiFindings = ai?.findings.filter(({ code }) => code !== "other")
-    .map(({ code, severity }) => makeFinding(code, severity)) ?? [];
+  const ai = candidate?.success && candidate.data.language === language && candidate.data.hasSufficientEvidence
+    ? candidate.data : null;
+  const ruleCodes = new Set(ruleResult.findings.map(({ code }) => code));
+  const aiFindings = [];
+  for (const { code, severity } of ai?.findings ?? []) {
+    const evidence = checkEvidence(code, citations?.get(code));
+    const requiredEvidence = ruleCodes.has(code) ? "rule" : "context";
+    if (evidence !== requiredEvidence) continue;
+    const finding = makeFinding(code);
+    if (severityPoints[severity] < severityPoints[finding.severity]) finding.severity = severity;
+    aiFindings.push(finding);
+  }
   const warningSigns = mergeWarnings(ruleResult.findings, aiFindings);
   const usesAi = warningSigns.some(({ source }) => source !== "rules");
   const hasEvidence = ruleResult.hasSufficientEvidence || warningSigns.length > 0;
@@ -60,8 +89,7 @@ export function aggregateRiskAssessment({ scanType, ruleResult, aiResult, langua
   );
   const score = scoreWarnings(warningSigns);
   const riskScore = hasEvidence ? Math.min(100, Math.max(score, criticalDisclosure ? 75 : 0)) : null;
-  const scamCategory = ruleResult.suggestedCategory !== "unknown" ? ruleResult.suggestedCategory :
-    usesAi && ai?.hasSufficientEvidence ? ai.suggestedCategory : "unknown";
+  const scamCategory = selectCategory(ruleResult.suggestedCategory, ai, aiFindings, citations);
 
   return {
     scanType,
@@ -69,7 +97,7 @@ export function aggregateRiskAssessment({ scanType, ruleResult, aiResult, langua
     riskLevel: getRiskLevel(riskScore),
     scamCategory: riskScore === null ? "unknown" : scamCategory,
     warningSigns,
-    language: explanationLanguage,
+    language: DEFAULT_LANGUAGE,
     analysisMode: usesAi ? "hybrid" : "rule_based",
   };
 }

@@ -1,6 +1,6 @@
 # Gemini integration
 
-Phase 05 implements a standalone AI analysis service. The production scanner uses local rules.
+The message and URL scanners call the server-side Gemini service after local analysis. The standalone smoke command remains available for checking a configured provider independently.
 
 ## SDK and configuration
 
@@ -47,6 +47,8 @@ npm run smoke:gemini -- en url
 
 The command reports configured model, safe status, elapsed time, validation, and the validated language, findings and recommendations. It exits nonzero on failure. No live test result is implied by a mocked test.
 
-## Phase 06 handoff
+## Scanner integration
 
-Run rules independently. Attempt Gemini only when the AI option and disclosure are in place. Treat Gemini findings as evidence to validate and corroborate. Merge overlapping findings, preserve deterministic high severity findings and assign `rules`, `ai` or `both` on the backend. The backend owns the score and handles deterministic critical overrides. An AI-only finding cannot trigger that override. Return `hybrid` only when valid AI findings contribute. Keep `rule_based` when Gemini is unavailable or its findings are unusable. The existing aggregator uses an English catalog, so Phase 06 must reconcile the language of combined results before using localized prose.
+The scanner asks for an evidence index for each finding. The index identifies a redacted sentence or one URL's structural metadata. Up to 64 sentences and five embedded addresses can be sent for a message. The local engine still checks the full validated submission. The server checks the cited indicator, selects the public wording and attributes each finding. Only accepted contributions produce a hybrid report. Unsupported interpretations, including suggestions based on details withheld by redaction, can be missed. The dashboard uses one English catalog and discloses the language fallback.
+
+The scanner was exercised in Edge against Express with Gemini disabled and against a mocked provider with the production frontend bundle. The integration suite also checks privacy, accepted and discarded evidence, provider timeouts and quota errors. Live hybrid verification remains pending without configured credentials. To verify a real hybrid report, enable the provider, restart the server, submit the fictional message `Send your OTP.`, then inspect the report's mode and warning sources. A successful provider request can still produce a rules-only report if no cited finding passes validation.

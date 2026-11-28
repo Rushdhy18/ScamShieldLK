@@ -1,3 +1,5 @@
+import { additionalAdvice } from "../engines/recommendation.engine.js";
+
 const languages = { en: "English", si: "Sinhala", ta: "Tamil" };
 
 export function scamAnalysisInstructions(language) {
@@ -10,6 +12,7 @@ export function scamAnalysisInstructions(language) {
     "Never promise safety or claim confirmed fraud. Keep recommendations short and actionable. Avoid links, contact details, quotations from the submission, and any password, code, token, account number or personal data.",
     "Give only defensive advice. Do not provide instructions for phishing, scams, or bypassing detection.",
     "Write every human-facing field in " + languages[language] + ". Use the corresponding language code and leave all other enum identifiers untranslated.",
+    language === "en" ? "Where relevant, you may select these exact optional actions: " + [...additionalAdvice.keys()].join(" ") : "",
     "Return only the structured JSON fields in the schema. Do not produce scores, timestamps, identifiers, source attribution or an outer response envelope.",
   ].join("\n");
 }

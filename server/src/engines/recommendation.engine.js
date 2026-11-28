@@ -4,7 +4,13 @@ const linkCodes = new Set([
 ]);
 const paymentCategories = new Set(["financial_scam", "shopping_scam", "lottery_prize"]);
 
-export function generateRecommendations({ scanType, riskLevel, warningSigns, scamCategory }) {
+// Optional, public wording the model may select when it fits an accepted indicator.
+export const additionalAdvice = new Map([
+  ["Review recent account activity in the official app.", ["otp_request", "password_request", "sensitive_information_request"]],
+  ["Save a copy of the request for your own records.", ["impersonation", "advance_payment", "social_engineering"]],
+]);
+
+export function generateRecommendations({ scanType, riskLevel, warningSigns, scamCategory }, suggestions = []) {
   const codes = new Set(warningSigns.map(({ code }) => code));
   const advice = new Set();
   const verify = "Verify the request through an official app, website or phone number you obtain independently.";
@@ -25,8 +31,11 @@ export function generateRecommendations({ scanType, riskLevel, warningSigns, sca
     advice.add("Pause before acting and check the request with a trusted person or organisation.");
   }
   if (riskLevel === "unknown") advice.add("There is too little information to assess the risk. " + verify);
-  else if (riskLevel === "low") advice.add("Few rule indicators were found. Verify unexpected requests independently.");
+  else if (riskLevel === "low") advice.add("Few warning indicators were found. Verify unexpected requests independently.");
   if (!advice.size) advice.add(verify);
 
-  return [...advice];
+  for (const text of suggestions) {
+    if (additionalAdvice.get(text)?.some((code) => codes.has(code))) advice.add(text);
+  }
+  return [...advice].slice(0, 8);
 }

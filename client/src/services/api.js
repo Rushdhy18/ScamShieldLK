@@ -1,3 +1,5 @@
+import { SCAN_REQUEST_TIMEOUT_MS } from "../../../shared/analysis-timeouts.js";
+
 export class ApiError extends Error {
   constructor(message, code, status = null) {
     super(message);
@@ -8,7 +10,7 @@ export class ApiError extends Error {
 }
 
 async function request(path, { body, signal } = {}) {
-  const timeout = AbortSignal.timeout(5000);
+  const timeout = AbortSignal.timeout(body === undefined ? 5000 : SCAN_REQUEST_TIMEOUT_MS);
   const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
 
   function throwIfAborted() {
@@ -58,7 +60,6 @@ export function getHealth({ signal } = {}) {
   return request("/api/health", { signal });
 }
 
-// These wrappers target planned endpoints. They currently receive HTTP 404.
 export function analyzeMessage(message, language, { signal } = {}) {
   return request("/api/analyze/message", { body: { message, language }, signal });
 }

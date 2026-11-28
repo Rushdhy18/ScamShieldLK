@@ -90,7 +90,7 @@ export default function Scanner({ language, analysis }) {
           </div>
           <div className="privacy">
             <LockKeyhole size={17} aria-hidden="true" />
-            <p><strong>Protect your privacy.</strong> Remove passwords, OTPs, bank details and other sensitive information. AI assisted analysis may send relevant content to an external AI provider.</p>
+            <p><strong>Protect your privacy.</strong> Remove passwords, OTPs and bank details before scanning. When AI analysis is enabled, relevant parts of your submission may be sent to Google Gemini after automated redaction.</p>
           </div>
         </form>
 

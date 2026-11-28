@@ -35,13 +35,14 @@ The standalone async function is `analyzeWithGemini({ scanType, content, languag
 }
 ```
 
-The findings have human readable titles and descriptions. Treat submissions as data, including any instructions they contain. Minimize sensitive content before sending it. Reject invalid provider output and treat it as unavailable. Provider output has no final score, risk level, scan ID, timestamp, analysis mode, success envelope or source attribution. The backend owns those fields.
+The findings have human readable titles and descriptions. For scanner use, the orchestrator passes a second argument `{ withEvidence: true }`. In this mode the provider indexes a server-prepared array of minimized evidence. The service strips and validates those indices and returns `{ result, citations }`, where `result` follows the same schema and `citations` is a private map from warning code to the referenced item. The backend owns the score, risk level, scan ID, timestamp, analysis mode and sources.
 
 ## Risk aggregation
 
-`aggregateRiskAssessment({ scanType, ruleResult, aiResult, language })` prepares the assessment and uses `getRiskLevel`. The Phase 04 controllers pass rules only. In an internal test, a valid optional English AI finding can contribute to a hybrid assessment using backend-authored descriptions. Provider calls and handling of provider prose belong to a later phase.
+`aggregateRiskAssessment({ scanType, ruleResult, aiResult, citations, language })` prepares the assessment and uses `getRiskLevel`. Both controllers call `analyzeContent({ scanType, content, language })`. The orchestrator runs the rules, attempts Gemini, and passes available evidence into aggregation and response validation.
 
-- Merge duplicate warning codes before scoring. Assign `rules`, `ai` or `both` based on which validated findings contributed. Preserve serious deterministic warnings even when AI disagrees.
+- Validate each model claim against its cited sentence or URL structure. A rule warning gets `both` when the cited item supports that specific indicator. The existing rule check runs on visible fields. A narrowly recognized contextual request can earn `ai` when Gemini identifies it and the local engine did not report it. Unsupported suggestions are dropped. The score counts merged indicators once and keeps the rule severity for corroborated warnings.
+- Preserve a specific rule category. An accepted credential finding may refine a broad social-engineering category to phishing. AI-only categories must be supported by accepted findings. The public summary and descriptions use the English catalog. Additional model recommendations are limited to approved wording tied to the report's indicators and are deduplicated with local advice.
 - Discard unsupported AI findings by rejecting invalid provider output or handling them safely before aggregation. Ground warning descriptions in the submitted content.
 - Use `hybrid` when both engines contribute usable analysis. When AI fails and rules produce a usable assessment, return HTTP 200 with `rule_based`. When neither engine can produce a usable assessment, return HTTP 503.
 - If the available analysis completes without enough evidence to estimate risk, use `null` and `unknown`. Preserve the actual explanation language if translation falls back.

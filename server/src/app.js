@@ -5,11 +5,11 @@ import { createAnalysisRouter } from "./routes/analysis.routes.js";
 
 const DEFAULT_ANALYSIS_LIMIT = 30;
 
-export function createApp({ analysisLimit = Number(process.env.ANALYSIS_RATE_LIMIT) } = {}) {
+export function createApp({ analysisLimit = Number(process.env.ANALYSIS_RATE_LIMIT), analyze } = {}) {
   const limit = Number.isSafeInteger(analysisLimit) && analysisLimit > 0 ? analysisLimit : DEFAULT_ANALYSIS_LIMIT;
   const app = express();
   app.use(helmet());
-  app.use("/api/analyze", createAnalysisRouter(limit));
+  app.use("/api/analyze", createAnalysisRouter(limit, analyze));
   app.use(express.json({ limit: "16kb" }));
 
   app.get("/api/health", (_req, res) => {
