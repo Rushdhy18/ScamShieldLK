@@ -22,7 +22,7 @@ Offer categories use deterministic precedence in the order job, prize, financial
 
 ## Gemini service
 
-The planned async function is `analyzeWithGemini({ scanType, content, language })`. It returns a result checked by `geminiResultSchema`:
+The standalone async function is `analyzeWithGemini({ scanType, content, language })`. It returns a result checked by `geminiResultSchema` or throws `GeminiUnavailableError`. See the [integration guide](AI_INTEGRATION.md) for configuration, privacy and smoke tests:
 
 ```js
 {

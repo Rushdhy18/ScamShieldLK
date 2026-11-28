@@ -14,6 +14,8 @@ Phase 03 adds the message and URL scanner interface, validation, risk assessment
 
 Phase 04 enables local rule analysis at `POST /api/analyze/message` and `POST /api/analyze/url`. The Express API returns heuristic assessments and practical recommendations using the existing response contract.
 
+Phase 05 adds a standalone Gemini analysis service and an opt-in smoke command. The scanner endpoints continue to use local rules. See the [AI integration guide](docs/AI_INTEGRATION.md).
+
 - [System architecture](docs/ARCHITECTURE.md)
 - [Public API contract](docs/API_CONTRACT.md)
 - [Internal engine contracts](docs/ENGINE_CONTRACTS.md)
@@ -40,8 +42,10 @@ The server runs with defaults. To customize local settings, copy `server/.env.ex
 | PORT | Backend port, default 5000. Adjust the Vite proxy if changing this. |
 | ANALYSIS_RATE_LIMIT | Analysis requests per peer address per minute, default 30 across both endpoints. |
 | NODE_ENV | Runtime environment, normally development locally. |
-| GEMINI_API_KEY | Reserved for a future server integration. Leave empty. |
-| GEMINI_MODEL | Reserved for future model selection. Leave empty. |
+| GEMINI_API_KEY | Server credential for opt-in Gemini requests. |
+| GEMINI_MODEL | Gemini model identifier. The environment example selects Gemini 4 Hydrogen. |
+| GEMINI_ENABLED | Set to `true` to allow Gemini requests. Defaults to disabled. |
+| GEMINI_TIMEOUT_MS | Gemini request deadline, default 12000 ms. |
 
 ## Commands
 
@@ -66,7 +70,7 @@ Unknown API routes return HTTP 404 with `{"success":false,"error":{"code":"NOT_F
 
 ## Stack and team
 
-The JavaScript workspaces use React, Vite, Tailwind CSS and Lucide React for the client. The server uses Node.js, Express, dotenv, Helmet, Zod and Express Rate Limit. Concurrently runs local development. The Google Gen AI SDK is reserved for a later phase.
+The JavaScript workspaces use React, Vite, Tailwind CSS and Lucide React for the client. The server uses Node.js, Express, dotenv, Helmet, Zod and Express Rate Limit. Concurrently runs local development. The standalone Gemini service uses the Google Gen AI SDK.
 
 | Role | Responsibility |
 | --- | --- |
@@ -79,4 +83,4 @@ Codex assisted with Phase 01 implementation and verification. See [AGENTS.md](AG
 
 ## Current limitations
 
-The rules and explanations currently cover English. The API accepts Sinhala and Tamil inputs and reports English as the actual explanation language. Local rules can miss scams or flag legitimate content. URL scans inspect address syntax without checking page contents or reputation. Gemini calls, translated explanations and production frontend hosting are pending.
+The scanner's rule explanations currently cover English. The API accepts Sinhala and Tamil inputs and reports English as the actual explanation language. Local rules can miss scams or flag legitimate content. URL scans inspect address syntax. Production hybrid analysis and frontend hosting are pending.
