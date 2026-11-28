@@ -24,7 +24,7 @@ export default function App() {
   const copy = getCopy(language);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   useEffect(() => { const change = () => setPage(location.hash.slice(1)); addEventListener("hashchange", change); return () => removeEventListener("hashchange", change); }, []);
-  useEffect(() => { if (["home", "scanner", "recovery", "safety-tips", "how-it-works"].includes(page)) requestAnimationFrame(() => document.getElementById(page)?.scrollIntoView()); }, [page]);
+  useEffect(() => { const section = page.startsWith("scanner-") ? "scanner" : page; if (["home", "scanner", "recovery", "safety-tips", "how-it-works", "appearance-preferences", "language-preferences"].includes(section)) requestAnimationFrame(() => document.getElementById(section)?.scrollIntoView()); }, [page]);
 
   function changeLanguage(next) {
     setLanguage(next);
@@ -35,7 +35,7 @@ export default function App() {
     <>
       <a href="#scanner" className="skip-link">{copy.skip}</a>
       <Header language={language} onLanguage={changeLanguage} copy={copy} />
-      <main>{page === "login" ? <LoginPage copy={copy.auth} /> : page === "register" ? <RegisterPage copy={copy.auth} /> : page === "profile" || page === "preferences" ? <ProfilePage language={language} onLanguage={changeLanguage} /> : <>
+      <main>{page === "login" ? <LoginPage copy={copy.auth} /> : page === "register" ? <RegisterPage copy={copy.auth} /> : ["profile", "preferences", "appearance-preferences", "language-preferences"].includes(page) ? <ProfilePage language={language} onLanguage={changeLanguage} /> : <>
         <HeroSection copy={copy} language={language} />
         <HowItWorks language={language} />
         <Scanner language={language} analysis={analysis} copy={copy} />

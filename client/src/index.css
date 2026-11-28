@@ -329,6 +329,29 @@ html[data-theme="dark"] .primary:not(:disabled):hover { background: #2dd4bf; }
 .theme-option.selected { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)); }
 .quick-links a:hover, .theme-option:hover { border-color: var(--color-accent); }
 .profile-language { padding: .7rem; border: 1px solid var(--outline); border-radius: 9px; background: var(--color-surface-quiet); color: var(--color-copy); width: 100%; }
+.profile-page { min-width: 0; }
+.profile-overview > div { min-width: 0; overflow-wrap: anywhere; }
+.account-state { display: inline-flex; align-items: center; gap: .3rem; margin-top: .65rem; padding: .3rem .6rem; border-radius: 999px; background: color-mix(in srgb, var(--risk-low) 12%, var(--color-surface)); color: var(--risk-low); font-size: .8rem; font-weight: 700; }
+.profile-details { display: grid; gap: .9rem; }
+.profile-details > div { padding: .8rem; border: 1px solid var(--outline); border-radius: 9px; background: var(--color-surface-quiet); }
+.profile-details dt { display: flex; align-items: center; gap: .45rem; margin: 0 0 .35rem; }
+.profile-details dd { margin: 0; }
+.profile-language-label { display: block; color: var(--color-muted); margin-bottom: .5rem; }
+.profile-actions { margin-top: 1rem; }
+.profile-actions .quick-links a { align-items: flex-start; }
+.quick-links a strong, .quick-links a small { display: block; }
+.quick-links a small { margin-top: .2rem; color: var(--color-muted); font-size: .8rem; line-height: 1.45; }
+.theme-option { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: .65rem; }
+.theme-option-label { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
+.theme-miniature { display: grid; gap: .3rem; height: 60px; padding: .6rem; border-radius: 7px; border: 1px solid #e2e8f0; background: #f8fafc; }
+.theme-miniature span { display: block; height: 12px; border-radius: 4px; background: #fff; border: 1px solid #e2e8f0; }
+.theme-miniature span:first-child { width: 60%; background: #ccfbf1; }
+.theme-miniature.dark { background: #0b1120; border-color: #334155; }
+.theme-miniature.dark span { background: #152238; border-color: #334155; }
+.theme-miniature.dark span:first-child { background: #123d45; }
+.theme-selected-icon { position: absolute; right: .8rem; bottom: .9rem; color: var(--color-accent); }
+.dropdown-panel button { display: flex; align-items: center; gap: .5rem; }
+#appearance-preferences, #language-preferences { scroll-margin-top: 100px; }
 .user-dropdown { position: relative; }
 .user-dropdown summary { display: flex; align-items: center; gap: .45rem; cursor: pointer; list-style: none; }
 .user-dropdown summary::-webkit-details-marker { display: none; }

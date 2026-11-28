@@ -1,13 +1,21 @@
-import { useState } from "react";
-import { Globe2, LogIn, Menu, ShieldCheck, Sun, Moon, ChevronDown, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Globe2, LogIn, Menu, ShieldCheck, Sun, Moon, ChevronDown, X, LogOut } from "lucide-react";
 import { languages } from "../../locales/index.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useTheme } from "../../context/ThemeContext.jsx";
 
 export default function Header({ language, onLanguage, copy }) {
   const [open, setOpen] = useState(false);
+  const accountMenu = useRef(null);
   const auth = useAuth();
   const { theme, changeTheme } = useTheme();
+  useEffect(() => {
+    const closeOutside = (event) => { if (!accountMenu.current?.contains(event.target)) accountMenu.current?.removeAttribute("open"); };
+    const closeEscape = (event) => { if (event.key === "Escape" && accountMenu.current?.open) { accountMenu.current.open = false; accountMenu.current.querySelector("summary")?.focus(); } };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeEscape);
+    return () => { document.removeEventListener("pointerdown", closeOutside); document.removeEventListener("keydown", closeEscape); };
+  }, []);
 
   return (
     <header className="site-header">
@@ -34,7 +42,7 @@ export default function Header({ language, onLanguage, copy }) {
           </select>
         </label>
         <button type="button" className="icon-button theme-toggle" onClick={() => changeTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} title={theme === "light" ? "Dark mode" : "Light mode"}>{theme === "light" ? <Moon size={18} /> : <Sun size={18} />}</button>
-        {auth.user ? <details className="user-dropdown"><summary><span className="avatar">{auth.user.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span><span className="user-name">{auth.user.name}</span><ChevronDown size={16} /></summary><div className="dropdown-panel"><a href="#profile">{language === "si" ? "මගේ පැතිකඩ" : language === "ta" ? "எனது சுயவிவரம்" : "My Profile"}</a><a href="#preferences">{language === "si" ? "මනාපයන්" : language === "ta" ? "விருப்பங்கள்" : "Preferences"}</a><button type="button" onClick={async () => { await auth.logout(); location.hash = "home"; }}>{copy.auth.logout}</button></div></details>
+        {auth.user ? <details ref={accountMenu} className="user-dropdown"><summary><span className="avatar">{auth.user.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span><span className="user-name">{auth.user.name}</span><ChevronDown size={16} /></summary><div className="dropdown-panel"><a href="#profile" onClick={() => { accountMenu.current.open = false; }}>{copy.profile.heading}</a><a href="#appearance-preferences" onClick={() => { accountMenu.current.open = false; }}>{copy.profile.appearance}</a><a href="#language-preferences" onClick={() => { accountMenu.current.open = false; }}>{copy.profile.language}</a><button type="button" onClick={async () => { await auth.logout(); accountMenu.current?.removeAttribute("open"); location.hash = "home"; }}><LogOut size={16} />{copy.profile.signOut}</button></div></details>
           : <a className="icon-button login-link" href="#login"><LogIn size={17} />{copy.auth.signIn}</a>}
       </div>
     </header>

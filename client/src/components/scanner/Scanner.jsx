@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CircleAlert, ImageUp, Link2, LoaderCircle, LockKeyhole, MessageSquare, ScanLine, Shield, Trash2 } from "lucide-react";
 import { limits, validateInput } from "../../utils/analysis.js";
 import { languages } from "../../locales/index.js";
@@ -12,6 +12,15 @@ const examples = {
 
 export default function Scanner({ language, analysis, copy }) {
   const [type, setType] = useState("message");
+  useEffect(() => {
+    const syncMode = () => {
+      const mode = location.hash.slice(1).replace(/^scanner-/, "");
+      if (["message", "url", "screenshot"].includes(mode)) setType(mode);
+    };
+    syncMode();
+    addEventListener("hashchange", syncMode);
+    return () => removeEventListener("hashchange", syncMode);
+  }, []);
   const [inputs, setInputs] = useState({ message: "", url: "" });
   const [touched, setTouched] = useState(false);
   const { pending, assessment, error, reset, submit } = analysis;

@@ -54,3 +54,15 @@ export const copy = {
   severityLabels: { low: "අඩු", medium: "මධ්‍යම", high: "ඉහළ" },
   sourceLabels: { rules: "දේශීය නීති", ai: "AI", both: "දේශීය නීති සහ AI" },
 };
+
+copy.profile = {
+  heading: "මගේ පැතිකඩ", intro: "ඔබේ ගිණුම සහ ScamShield LK මනාපයන් කළමනාකරණය කරන්න.",
+  loading: "ගිණුම පූරණය වෙමින්…", signedIn: "පිවිසී ඇත", personal: "පෞද්ගලික තොරතුරු",
+  fullName: "සම්පූර්ණ නම", email: "ඊමේල් ලිපිනය", appearance: "පෙනුම පිළිබඳ මනාපයන්",
+  light: "ආලෝක තේමාව", dark: "අඳුරු තේමාව", language: "භාෂා මනාපයන්", chooseLanguage: "ඔබේ භාෂාව තෝරන්න",
+  security: "ගිණුම් ආරක්ෂාව", securityReminder: "ඔබේ මුරපදය, OTP හෝ බැංකු තොරතුරු කිසිවෙකුට ලබා නොදෙන්න.",
+  signOut: "ඉවත් වන්න", quickActions: "ඉක්මන් ක්‍රියා", message: "පණිවිඩයක් පරීක්ෂා කරන්න", messageDescription: "සැක සහිත පණිවිඩ සහ ඊමේල් පරීක්ෂා කරන්න.",
+  url: "URL පරීක්ෂා කරන්න", urlDescription: "සැක සහිත වෙබ් ලිපිනයක් පරීක්ෂා කරන්න.",
+  screenshot: "තිර රුවක් පරීක්ෂා කරන්න", screenshotDescription: "AI ලබා ගත හැකි විට තිර රුවක් පරීක්ෂා කරන්න.",
+  recovery: "ප්‍රතිසාධන සහාය", recoveryDescription: "වංචාවකට පසු ආරක්ෂක උපදෙස් ලබා ගන්න.",
+};

@@ -108,3 +108,15 @@ export const copy = {
     loading: "Checking connection", online: "Backend connected", offline: "Backend unavailable", retry: "Check connection" },
   scanLabels, riskLabels, categoryLabels, severityLabels, sourceLabels,
 };
+
+copy.profile = {
+  heading: "My Profile", intro: "Manage your account and personalize your ScamShield LK experience.",
+  loading: "Loading your account…", signedIn: "Signed in", personal: "Personal Information",
+  fullName: "Full Name", email: "Email Address", appearance: "Appearance Preferences",
+  light: "Light Mode", dark: "Dark Mode", language: "Language Preferences", chooseLanguage: "Choose your language",
+  security: "Account Security", securityReminder: "Keep your account secure. Never disclose your password, OTP or sensitive banking information.",
+  signOut: "Sign Out", quickActions: "Quick Actions", message: "Scan a Message", messageDescription: "Analyse suspicious messages and emails.",
+  url: "Check a URL", urlDescription: "Inspect suspicious website address clues.",
+  screenshot: "Scan a Screenshot", screenshotDescription: "Analyse a screenshot with AI when available.",
+  recovery: "Recovery Assistant", recoveryDescription: "Get guidance after a potential scam.",
+};
