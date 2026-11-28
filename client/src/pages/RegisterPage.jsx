@@ -5,8 +5,12 @@ import { useAuth } from "../context/AuthContext.jsx";
 export default function RegisterPage({ copy }) {
   const auth = useAuth(); const [show, setShow] = useState(false); const [pending, setPending] = useState(false); const [error, setError] = useState("");
   async function submit(event) { event.preventDefault(); const form = new FormData(event.currentTarget); const password = form.get("password");
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) { setError(copy.requirements); return; }
     if (password !== form.get("confirm")) { setError(copy.mismatch); return; } setPending(true); setError("");
-    try { await auth.register(form.get("name"), form.get("email"), password); location.hash = "home"; } catch { setError(copy.registerError); } finally { setPending(false); } }
+    try { await auth.register(form.get("name"), form.get("email"), password); location.hash = "home"; }
+    catch (issue) { setError(issue.code === "EMAIL_EXISTS" ? copy.emailExists : issue.code === "VALIDATION_ERROR" ? copy.validationError :
+      issue.code === "RATE_LIMIT_EXCEEDED" ? copy.rateLimited : issue.code === "NETWORK_ERROR" || issue.code === "REQUEST_TIMEOUT" ? copy.connectionError : copy.registerError); }
+    finally { setPending(false); } }
   return <section className="auth-page"><form className="panel auth-card" onSubmit={submit}>
     <span className="auth-logo"><ShieldCheck size={28} aria-hidden="true" /></span><h1>{copy.registerHeading}</h1><p className="muted">{copy.registerIntro}</p>
     {error && <p className="auth-error" role="alert">{error}</p>}
