@@ -1,13 +1,14 @@
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import { API_ERROR_CODES } from "../constants/analysis.constants.js";
-import { analyzeMessage, analyzeUrl } from "../controllers/analysis.controller.js";
+import { analysisHandlers } from "../controllers/analysis.controller.js";
 import { sendError } from "../middleware/api-error.js";
 
 const bodyParser = express.json({ limit: "64kb" });
 
-export function createAnalysisRouter(limit) {
+export function createAnalysisRouter(limit, analyze) {
   const router = express.Router();
+  const { analyzeMessage, analyzeUrl } = analysisHandlers(analyze);
   const limiter = rateLimit({
     windowMs: 60_000,
     limit,

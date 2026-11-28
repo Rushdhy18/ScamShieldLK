@@ -12,7 +12,7 @@ Available now. Returns HTTP 200 with no request body required.
 
 ## POST /api/analyze/message
 
-Available for rule based analysis in Phase 04. Assesses the text of a message or advertisement.
+Assesses the text of a message or advertisement using local rules and optional Gemini analysis.
 
 ```json
 {"message":"The library closes at six today.","language":"en"}
@@ -22,7 +22,7 @@ Available for rule based analysis in Phase 04. Assesses the text of a message or
 
 ## POST /api/analyze/url
 
-Available for rule based analysis in Phase 04. Assesses URL patterns locally.
+Assesses URL patterns locally. When enabled, Gemini can also interpret minimized URL metadata.
 
 ```json
 {"url":"http://example.org/library","language":"en"}
@@ -92,7 +92,7 @@ Text fields are non-empty after trimming. The arrays may be empty. Warning sever
 
 Use `null` only with `unknown` when evidence is insufficient to score. A score is a heuristic indicator and cannot establish safety.
 
-The contract supports `en` (English), `si` (Sinhala) and `ta` (Tamil). Machine identifiers stay the same in every language. Phase 04 returns English explanations and identifies them as `en` in `data.language` so the frontend can disclose any fallback.
+The contract supports `en` (English), `si` (Sinhala) and `ta` (Tamil). Machine identifiers stay the same in every language. Both endpoints pass the requested language to Gemini. The public safety catalog currently produces English reports and identifies them as `en` in `data.language` so the frontend can disclose any fallback.
 
 ## Scam categories
 
@@ -124,4 +124,4 @@ The contract supports `en` (English), `si` (Sinhala) and `ta` (Tamil). Machine i
 
 Public messages are at most 300 characters. Use the stable code for frontend handling. Keep submissions, provider errors, stack traces and credentials out of responses. The shared browser helper preserves HTTP status and the advertised error code while using its own generic messages.
 
-Phase 04 returns `rule_based` assessments and applies one shared rate limit across both analysis endpoints. The default is 30 requests per peer address in one minute, configured with `ANALYSIS_RATE_LIMIT`. The quota uses process memory, and forwarded IP headers do not affect it. Clients routed through the same development proxy can share a quota. When blocked, the API returns a `Retry-After` header. Provider calls remain planned. See [security and privacy architecture](ARCHITECTURE.md#security-and-privacy).
+Both analysis endpoints share a rate limit of 30 requests per peer address in one minute by default, configured with `ANALYSIS_RATE_LIMIT`. The quota uses process memory, and forwarded IP headers do not affect it. Clients routed through the same development proxy can share a quota. When blocked, the API returns a `Retry-After` header. Provider rate limits are handled internally through rule-based fallback. See [security and privacy architecture](ARCHITECTURE.md#security-and-privacy).

@@ -14,15 +14,15 @@ Phase 03 adds the message and URL scanner interface, validation, risk assessment
 
 Phase 04 enables local rule analysis at `POST /api/analyze/message` and `POST /api/analyze/url`. The Express API returns heuristic assessments and practical recommendations using the existing response contract.
 
-Phase 05 adds a standalone Gemini analysis service and an opt-in smoke command. The scanner endpoints continue to use local rules. See the [AI integration guide](docs/AI_INTEGRATION.md).
+Phase 05 adds a server-side Gemini analysis service and an opt-in smoke command. Phase 06 connects the real message and URL scanners to Express, local detection and optional Gemini analysis. The dashboard shows the heuristic score, warning sources, practical actions and actual report language. Missing credentials, outages and unusable suggestions leave local scanning available. See the [AI integration guide](docs/AI_INTEGRATION.md).
 
 - [System architecture](docs/ARCHITECTURE.md)
 - [Public API contract](docs/API_CONTRACT.md)
 - [Internal engine contracts](docs/ENGINE_CONTRACTS.md)
 
-## Planned MVP
+## Try a scan
 
-Future phases will analyze messages, URLs and advertisements using deterministic rules and optional Gemini contextual analysis. The goal is to explain heuristic risk indicators and practical precautions in English, Sinhala and Tamil. Rule-based analysis will remain available during AI service outages.
+Select a language and submit the fictional message `Send your OTP.` in Message mode. With Gemini disabled, the result shows high heuristic risk (75/100), a rules warning and advice to keep the code private. In URL mode, `http://192.0.2.44/verify` shows an HTTP warning and an IP-address warning (30/100). A plain `https://example.invalid/library` can return an unknown score. The app never visits the submitted address.
 
 ## Local setup
 
@@ -33,13 +33,14 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The Vite development server proxies relative `/api` requests to http://localhost:5000. Both ports must be available.
+Open http://localhost:5173. Vite proxies relative `/api` requests to Express on port 5000. For a second local instance, set `DEV_CLIENT_PORT` and `PORT` in the shell running `npm run dev`. The browser and proxy read no Gemini credentials.
 
-The server runs with defaults. To customize local settings, copy `server/.env.example` to `server/.env`. On PowerShell use `Copy-Item server/.env.example server/.env`.
+Local scanning works with defaults. To enable Gemini, create the ignored `server/.env` from the example, set the private key, an available model and `GEMINI_ENABLED=true`, then restart Express. To verify fallback, start the app with a process-level `GEMINI_ENABLED=false` override.
 
 | Variable | Purpose |
 | --- | --- |
-| PORT | Backend port, default 5000. Adjust the Vite proxy if changing this. |
+| PORT | Backend port, default 5000. Set it in the launching shell to configure both Express and the Vite proxy. |
+| DEV_CLIENT_PORT | Optional Vite development port, default 5173. |
 | ANALYSIS_RATE_LIMIT | Analysis requests per peer address per minute, default 30 across both endpoints. |
 | NODE_ENV | Runtime environment, normally development locally. |
 | GEMINI_API_KEY | Server credential for opt-in Gemini requests. |
@@ -55,7 +56,7 @@ The server runs with defaults. To customize local settings, copy `server/.env.ex
 | `npm run dev:client` | Start Vite on port 5173. |
 | `npm run dev:server` | Start Express with Node watch mode. |
 | `npm run build` | Compile the client to `client/dist/`. |
-| `npm run test` | Run the schema, risk and Express API tests once. |
+| `npm run test` | Run the rule, contract, privacy, SDK and HTTP integration tests with fictional inputs and provider mocks. |
 | `npm run start` | Start the backend without watch mode. |
 
 ## Health API
@@ -70,7 +71,7 @@ Unknown API routes return HTTP 404 with `{"success":false,"error":{"code":"NOT_F
 
 ## Stack and team
 
-The JavaScript workspaces use React, Vite, Tailwind CSS and Lucide React for the client. The server uses Node.js, Express, dotenv, Helmet, Zod and Express Rate Limit. Concurrently runs local development. The standalone Gemini service uses the Google Gen AI SDK.
+The JavaScript workspaces use React, Vite, Tailwind CSS and Lucide React for the client. The server uses Node.js, Express, dotenv, Helmet, Zod and Express Rate Limit. Concurrently runs local development. The Gemini service uses the Google Gen AI SDK.
 
 | Role | Responsibility |
 | --- | --- |
@@ -83,4 +84,6 @@ Codex assisted with Phase 01 implementation and verification. See [AGENTS.md](AG
 
 ## Current limitations
 
-The scanner's rule explanations currently cover English. The API accepts Sinhala and Tamil inputs and reports English as the actual explanation language. Local rules can miss scams or flag legitimate content. URL scans inspect address syntax. Production hybrid analysis and frontend hosting are pending.
+All public reports currently use the English safety catalog. Sinhala and Tamil selections reach Gemini and the dashboard explains the English fallback. Full interface translation is planned. The rules and evidence checks have limited language and pattern coverage. Both engines can miss scams or flag legitimate content. The score has no calibrated probability interpretation.
+
+Phase 06 verification on 28 November 2026 covered both scanners in Edge, including a disabled-Gemini run, and the production dashboard against Express with a mocked provider. Live Google verification is pending because a Gemini key was not configured in the verification environment.

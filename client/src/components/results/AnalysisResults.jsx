@@ -33,13 +33,14 @@ export default function AnalysisResults({ assessment, requestedLanguage }) {
       <RiskGauge score={riskScore} level={riskLevel} />
       <dl className="assessment-facts">
         <div><dt>Scan type</dt><dd>{scanLabels[scanType]}</dd></div>
-        <div><dt>Category</dt><dd>{categoryLabels[scamCategory]}</dd></div>
+        <div><dt>Potential category</dt><dd>{categoryLabels[scamCategory]}</dd></div>
         <div><dt>Language</dt><dd>{languages[language].name}</dd></div>
         <div><dt>Analyzed</dt><dd><time dateTime={analyzedAt}>{dateLabel}</time></dd></div>
       </dl>
       <p className="mode-note">
         {hybrid ? <CircleCheck size={17} aria-hidden="true" /> : <CircleAlert size={17} aria-hidden="true" />}
-        {hybrid ? "Rules and AI assisted analysis" : "Limited rule based analysis · AI analysis was not used"}
+        {hybrid ? "Local rules and AI-assisted analysis contributed to this report." :
+          "Local rules only. AI analysis was disabled, unavailable or supplied no usable findings."}
       </p>
       {language !== requestedLanguage && (
         <p className="mode-note">The {languages[requestedLanguage].name} explanation was unavailable. The response is in {languages[language].name}.</p>

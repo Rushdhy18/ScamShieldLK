@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { MAX_GEMINI_TIMEOUT_MS } from "../../../shared/analysis-timeouts.js";
 import { DEFAULT_LANGUAGE, SCAN_TYPES, SUPPORTED_LANGUAGES } from "../constants/analysis.constants.js";
 import { scamAnalysisInstructions } from "../prompts/scam-analysis.prompt.js";
+import { evidenceItems } from "../engines/ai-evidence.js";
 import {
   geminiResultSchema, messageAnalysisRequestSchema, urlAnalysisRequestSchema,
 } from "../schemas/analysis.schema.js";
@@ -30,6 +32,11 @@ function providerSchema(schema) {
   return result;
 }
 const responseSchema = providerSchema(z.toJSONSchema(geminiResultSchema, { io: "input" }));
+// Private wire field. Strip it before validating the established service result.
+const citedSchema = structuredClone(responseSchema);
+const wireFinding = citedSchema.properties.findings.items;
+wireFinding.properties.evidenceIndex = { type: "integer" };
+wireFinding.required.push("evidenceIndex");
 
 export class GeminiUnavailableError extends Error {
   constructor(reason) {
@@ -45,7 +52,7 @@ function unavailable(reason) {
 
 function timeoutFrom(value) {
   const parsed = typeof value === "string" && /^\d{1,5}$/.test(value.trim()) ? Number(value) : NaN;
-  return Number.isSafeInteger(parsed) && parsed >= 100 && parsed <= 60_000 ? parsed : 12_000;
+  return Number.isSafeInteger(parsed) && parsed >= 100 && parsed <= MAX_GEMINI_TIMEOUT_MS ? parsed : 12_000;
 }
 
 function matchesLanguage(text, language) {
@@ -97,7 +104,7 @@ function textFromResponse(response) {
     : "";
 }
 
-function validateResult(raw, language, apiKey) {
+function validateResult(raw, language, apiKey, items) {
   if (!raw.trim()) throw unavailable("empty_response");
   if (raw.length > MAX_RESPONSE_LENGTH) throw unavailable("invalid_output");
 
@@ -106,6 +113,16 @@ function validateResult(raw, language, apiKey) {
     value = JSON.parse(raw);
   } catch {
     throw unavailable("invalid_json");
+  }
+  const citations = new Map();
+  if (items && Array.isArray(value?.findings)) {
+    for (const finding of value.findings) {
+      if (!Number.isSafeInteger(finding?.evidenceIndex) || !Object.hasOwn(items, finding.evidenceIndex)) {
+        throw unavailable("invalid_output");
+      }
+      citations.set(finding.code, items[finding.evidenceIndex]);
+      delete finding.evidenceIndex;
+    }
   }
   const checked = geminiResultSchema.safeParse(value);
   if (!checked.success) throw unavailable("invalid_output");
@@ -124,14 +141,14 @@ function validateResult(raw, language, apiKey) {
   if (data.language !== language || prose.some((text) => !matchesLanguage(text, language))) {
     throw unavailable("language_mismatch");
   }
-  return data;
+  return items ? { result: data, citations } : data;
 }
 
 export function createGeminiAnalyzer({ env = process.env, createClient = createGeminiClient } = {}) {
   let client;
   let clientKey;
 
-  return async function analyzeWithGemini(request) {
+  return async function analyzeWithGemini(request, { withEvidence = false } = {}) {
     const checked = requestSchema.safeParse(request);
     if (!checked.success) throw unavailable("invalid_request");
     const { scanType, content, language } = checked.data;
@@ -150,7 +167,8 @@ export function createGeminiAnalyzer({ env = process.env, createClient = createG
     const minimized = isMessage ? minimizeSubmittedMessage(input.data.message) : minimizeSubmittedUrl(input.data.url);
     if (!minimized) throw unavailable("privacy_blocked");
 
-    const payload = JSON.stringify({ scanType, content: minimized });
+    const items = withEvidence ? evidenceItems(scanType, minimized) : undefined;
+    const payload = JSON.stringify(items ? { scanType, evidence: items } : { scanType, content: minimized });
     if (payload.includes(apiKey)) throw unavailable("privacy_blocked");
     const controller = new AbortController();
     let timer;
@@ -170,14 +188,16 @@ export function createGeminiAnalyzer({ env = process.env, createClient = createG
         requestGeminiAnalysis(client, {
           model,
           input: payload,
-          instructions: scamAnalysisInstructions(language),
-          schema: responseSchema,
+          instructions: scamAnalysisInstructions(language) + (items
+            ? "\nEach finding must cite the zero-based evidenceIndex of the single evidence array item that supports it. Omit findings without a supporting item."
+            : ""),
+          schema: items ? citedSchema : responseSchema,
           signal: controller.signal,
           timeoutMs,
         }),
         deadline,
       ]);
-      return validateResult(textFromResponse(response), language, apiKey);
+      return validateResult(textFromResponse(response), language, apiKey, items);
     } catch (error) {
       if (controller.signal.aborted) throw unavailable("timeout");
       if (error instanceof GeminiUnavailableError) throw error;

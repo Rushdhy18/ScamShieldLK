@@ -58,13 +58,16 @@ describe("risk aggregation", () => {
       findings: [{ ...makeFinding("otp_request"), description: "synthetic-private-marker" }], suggestedCategory: "phishing",
       summary: "synthetic-private-marker", recommendations: [], language: "en", hasSufficientEvidence: true,
     };
-    const input = { scanType: "message", ruleResult: analyzeMessageRules("OK"), language: "en", aiResult };
+    const contextual = "Text me the six-digit sign-in code";
+    const input = { scanType: "message", ruleResult: analyzeMessageRules(contextual), language: "en", aiResult,
+      citations: new Map([["otp_request", { text: contextual }]]) };
     const result = aggregateRiskAssessment(input);
     expect(result).toMatchObject({ riskScore: 40, analysisMode: "hybrid", warningSigns: [{ source: "ai" }] });
     expect(JSON.stringify(result)).not.toContain("synthetic-private-marker");
-    expect(aggregateRiskAssessment({ ...input, ruleResult: analyzeMessageRules("Send your OTP.") }))
+    expect(aggregateRiskAssessment({ ...input, ruleResult: analyzeMessageRules("Send your OTP."),
+      citations: new Map([["otp_request", { text: "Send your OTP" }]]) }))
       .toMatchObject({ riskScore: 75, warningSigns: [{ source: "both" }] });
-    expect(aggregateRiskAssessment({ ...input, aiResult: { findings: [{}] } }))
+    expect(aggregateRiskAssessment({ ...input, ruleResult: analyzeMessageRules("OK"), aiResult: { findings: [{}] } }))
       .toMatchObject({ riskScore: null, analysisMode: "rule_based" });
   });
 });

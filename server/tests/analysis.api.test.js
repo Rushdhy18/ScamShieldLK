@@ -1,7 +1,7 @@
 import dns from "node:dns";
 import { once } from "node:events";
 import request from "supertest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import { analysisResponseSchema, apiErrorResponseSchema } from "../src/schemas/analysis.schema.js";
 
@@ -10,8 +10,10 @@ const urlPath = "/api/analyze/url";
 let app;
 
 beforeEach(() => {
+  vi.stubEnv("GEMINI_ENABLED", "false");
   app = createApp({ analysisLimit: 30 });
 });
+afterEach(() => vi.unstubAllEnvs());
 
 function expectError(response, code) {
   const error = apiErrorResponseSchema.parse(response.body);
