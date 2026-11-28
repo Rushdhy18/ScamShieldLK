@@ -1,6 +1,6 @@
 # System architecture
 
-ScamShield LK uses two npm workspaces. React renders the interface in `client/`, and Express handles requests in `server/`. The browser uses relative `/api` paths. In development, Vite proxies these requests to Express on port 5000.
+ScamShield LK uses two npm workspaces. React renders the interface in `client/`, and Express handles requests in `server/`. The browser uses relative `/api` paths. In development, Vite proxies these requests to Express on port 5000. In production, Vite compiles the client to `client/dist/` and Express serves that directory alongside the API from one origin.
 
 The health endpoint and both scanners run locally. Gemini is an optional server-side step.
 
@@ -14,6 +14,18 @@ flowchart LR
     AI --> Aggregate
     Aggregate --> Response["Response validation"]
     Response --> UI
+```
+
+## Production request routing
+
+Production startup sets production mode before creating the Express application. API and health routes are registered first, followed by static hosting rooted only at the absolute `client/dist/` path. A GET-only HTML fallback supports browser navigation without intercepting `/api` requests, missing files or non-GET requests. Missing assets and unknown API paths remain JSON 404 responses, and a missing frontend build stops startup with an actionable error. The server defaults to `127.0.0.1:5000` and accepts explicit `HOST` and `PORT` values for a future deployment environment.
+
+```mermaid
+flowchart LR
+    Browser["Browser on one origin"] --> Express["Express + Helmet"]
+    Express -->|"/api/*"| Api["Health and analysis routes"]
+    Express -->|"existing asset"| Static["client/dist static files"]
+    Express -->|"GET navigation accepting HTML"| Entry["client/dist/index.html"]
 ```
 
 ## Request lifecycle

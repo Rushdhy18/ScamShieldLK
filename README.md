@@ -16,6 +16,8 @@ Phase 04 enables local rule analysis at `POST /api/analyze/message` and `POST /a
 
 Phase 05 adds a server-side Gemini analysis service and an opt-in smoke command. Phase 06 connects the real message and URL scanners to Express, local detection and optional Gemini analysis. The dashboard shows the heuristic score, warning sources, practical actions and actual report language. Missing credentials, outages and unusable suggestions leave local scanning available. See the [AI integration guide](docs/AI_INTEGRATION.md).
 
+Phase 09 polishes the multilingual interface and adds a single-server production build. In production, Express serves the compiled React application and the existing `/api` routes from one origin while retaining Helmet, request validation, rate limiting and rules-only fallback.
+
 - [System architecture](docs/ARCHITECTURE.md)
 - [Public API contract](docs/API_CONTRACT.md)
 - [Internal engine contracts](docs/ENGINE_CONTRACTS.md)
@@ -24,7 +26,7 @@ Phase 05 adds a server-side Gemini analysis service and an opt-in smoke command.
 
 Select a language and submit the fictional message `Send your OTP.` in Message mode. With Gemini disabled, the result shows high heuristic risk (75/100), a rules warning and advice to keep the code private. In URL mode, `http://192.0.2.44/verify` shows an HTTP warning and an IP-address warning (30/100). A plain `https://example.invalid/library` can return an unknown score. The app never visits the submitted address.
 
-## Local setup
+## Development
 
 Use Node.js 22.12 or newer and npm. From the repository root, run:
 
@@ -37,9 +39,22 @@ Open http://localhost:5173. Vite proxies relative `/api` requests to Express on 
 
 Local scanning works with defaults. To enable Gemini, create the ignored `server/.env` from the example, set the private key, an available model and `GEMINI_ENABLED=true`, then restart Express. To verify fallback, start the app with a process-level `GEMINI_ENABLED=false` override.
 
+## Production
+
+Install the locked dependencies, compile the frontend and start the single production server:
+
+```sh
+npm ci
+npm run build
+npm run start
+```
+
+Open http://localhost:5000. Express serves `client/dist/`, keeps `/api` routes ahead of the browser-navigation fallback and fails at startup with a clear message if the frontend has not been built. Set `PORT` to change the port and `HOST` when a deployment environment requires a different bind address; the safe default host is `127.0.0.1`. Gemini remains optional and all credentials stay in the server environment.
+
 | Variable | Purpose |
 | --- | --- |
 | PORT | Backend port, default 5000. Set it in the launching shell to configure both Express and the Vite proxy. |
+| HOST | Production bind address, default `127.0.0.1`. Set it explicitly when a future hosting environment requires an external interface. |
 | DEV_CLIENT_PORT | Optional Vite development port, default 5173. |
 | ANALYSIS_RATE_LIMIT | Analysis requests per peer address per minute, default 30 across both endpoints. |
 | NODE_ENV | Runtime environment, normally development locally. |
@@ -57,7 +72,7 @@ Local scanning works with defaults. To enable Gemini, create the ignored `server
 | `npm run dev:server` | Start Express with Node watch mode. |
 | `npm run build` | Compile the client to `client/dist/`. |
 | `npm run test` | Run the rule, contract, privacy, SDK and HTTP integration tests with fictional inputs and provider mocks. |
-| `npm run start` | Start the backend without watch mode. |
+| `npm run start` | Start the production server for the compiled frontend and APIs. Run `npm run build` first. |
 
 ## Health API
 
@@ -88,4 +103,4 @@ The core interface and deterministic safety reports support English, Sinhala and
 
 Gemini receives the selected output language independently of the input text. Its output is validated, and local safety wording is used for accepted findings. Static translations require no provider request. The rules and evidence checks have limited Sinhala and Tamil detection coverage. Native-language review of translated wording and live Gemini verification remain pending. Both engines can miss scams or flag legitimate content. The score has no calibrated probability interpretation.
 
-Phase 06 verification on 28 November 2026 covered both scanners in Edge, including a disabled-Gemini run, and the production dashboard against Express with a mocked provider. Live Google verification is pending because a Gemini key was not configured in the verification environment.
+Phase 09 verification on 28 November 2026 passed 241 automated tests and a Vite production build. The resulting application was started without Vite and verified through one Express origin: entry page, favicon, browser fallback, health API, message scanner, URL scanner, JSON API 404s, missing assets, environment-file probes and security headers all behaved as intended. Edge checks covered 375, 768, 1024 and 1440 pixel widths in English, Sinhala and Tamil without horizontal overflow. Live Google verification is pending because valid Gemini credentials were not configured in the verification environment. The application has not been publicly deployed; deployment belongs to a later phase.

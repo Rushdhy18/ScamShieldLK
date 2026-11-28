@@ -9,10 +9,10 @@ function WarningSigns({ findings, language, copy }) {
       {findings.length ? (
         <ul className="warnings">
           {findings.map((finding, index) => (
-            <li key={`${finding.code}-${index}`}>
+            <li key={`${finding.code}-${index}`} data-severity={finding.severity}>
               <div className="warning-title"><CircleAlert size={17} aria-hidden="true" /><strong lang={language}>{finding.title}</strong></div>
               <p lang={language}>{finding.description}</p>
-              <small>{copy.severityLabels[finding.severity] ?? finding.severity} {copy.result.severity} · {copy.sourceLabels[finding.source] ?? finding.source}</small>
+              <small className="warning-meta">{copy.severityLabels[finding.severity] ?? finding.severity} {copy.result.severity} · {copy.sourceLabels[finding.source] ?? finding.source}</small>
             </li>
           ))}
         </ul>
@@ -37,7 +37,7 @@ export default function AnalysisResults({ assessment, requestedLanguage, display
         <div><dt>{copy.result.language}</dt><dd>{languages[language]?.option ?? language}</dd></div>
         <div><dt>{copy.result.analyzed}</dt><dd><time dateTime={analyzedAt}>{dateLabel}</time></dd></div>
       </dl>
-      <p className="mode-note">
+      <p className={`mode-note ${hybrid ? "hybrid" : "rules"}`}>
         {hybrid ? <CircleCheck size={17} aria-hidden="true" /> : <CircleAlert size={17} aria-hidden="true" />}
         {hybrid ? copy.result.hybrid : copy.result.rules}
       </p>
@@ -47,7 +47,7 @@ export default function AnalysisResults({ assessment, requestedLanguage, display
       {displayLanguage !== requestedLanguage && <p className="mode-note">{copy.result.original(languages[language]?.option ?? language)}</p>}
       <p className="summary" lang={language}>{summary}</p>
       <WarningSigns findings={warningSigns} language={language} copy={copy} />
-      <section>
+      <section className="actions-card">
         <h4><ListChecks size={18} aria-hidden="true" />{copy.result.actions}</h4>
         {recommendations.length ? (
           <ol className="recommendations" lang={language}>
