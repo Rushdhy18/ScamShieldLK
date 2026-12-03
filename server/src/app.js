@@ -45,4 +45,4 @@ export function createApp({
   return app;
 }
 
-export default createApp();
+export default createApp({ serveClient: process.env.VERCEL !== "1" && process.env.NODE_ENV === "production" });

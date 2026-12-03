@@ -59,6 +59,12 @@ npm run start
 
 Open http://localhost:5000. Express serves `client/dist/`, keeps `/api` routes ahead of the browser-navigation fallback and fails at startup with a clear message if the frontend has not been built. Set `PORT` to change the port and `HOST` when a deployment environment requires a different bind address; the safe default host is `127.0.0.1`. Gemini remains optional and all credentials stay in the server environment.
 
+### Vercel
+
+Set the Vercel project's Root Directory to the repository root (`.`), so Vercel reads the root `package.json` and `vercel.json`. The tracked configuration installs the npm workspaces, builds the Vite client into `client/dist`, and routes `/api/*` to a Node function exporting the existing Express app. Static assets and browser routes are served by Vercel. Remove any project-level Install Command override such as `npm install --prefix=..` if it takes precedence over the tracked configuration.
+
+Message and URL scans work without Gemini. To enable Gemini on Vercel, set `GEMINI_ENABLED=true`, `GEMINI_API_KEY`, and `GEMINI_MODEL` as server-side project environment variables; never use a `VITE_` prefix for the key. The demo account system stores users and sessions only in function memory, so registration and login are not reliable across function instances or restarts and should be replaced before public use.
+
 | Variable | Purpose |
 | --- | --- |
 | PORT | Backend port, default 5000. Set it in the launching shell to configure both Express and the Vite proxy. |
